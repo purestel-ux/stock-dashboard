@@ -1,22 +1,22 @@
 {
  "slot": "evening",
  "title": "20:00 저녁 요약",
- "updated": "2026-12-22 21:36",
+ "updated": "2026-12-22 21:46",
  "groups": {
   "미국 선물": [
    {
     "name": "S&P 선물",
     "sym": "ES=F",
-    "price": 7389.0,
-    "chg": -0.34728075794868696,
-    "time": "12-22 21:26"
+    "price": 7388.25,
+    "chg": -0.3573957314811693,
+    "time": "12-22 21:36"
    },
    {
     "name": "나스닥 선물",
     "sym": "NQ=F",
-    "price": 27832.0,
-    "chg": -1.2261556206192847,
-    "time": "12-22 21:26"
+    "price": 27822.0,
+    "chg": -1.261644929465,
+    "time": "12-22 21:36"
    }
   ],
   "국내 증시": [
@@ -39,9 +39,9 @@
    {
     "name": "원/달러",
     "sym": "KRW=X",
-    "price": 1337.91,
-    "chg": -0.33447737875468286,
-    "time": "12-22 21:36"
+    "price": 1337.86,
+    "chg": -0.33820205091580346,
+    "time": "12-22 21:46"
    },
    {
     "name": "미국 10년물",
@@ -53,23 +53,23 @@
    {
     "name": "WTI",
     "sym": "CL=F",
-    "price": 82.9,
-    "chg": 1.1715859531249428,
-    "time": "12-22 21:26"
+    "price": 82.98,
+    "chg": 1.2692183641774157,
+    "time": "12-22 21:36"
    },
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3606.8,
-    "chg": -0.800349380492893,
-    "time": "12-22 21:26"
+    "price": 3601.0,
+    "chg": -0.9598697236206433,
+    "time": "12-22 21:36"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 45449.32,
-    "chg": 1.0336928162295367,
-    "time": "12-22 21:36"
+    "price": 45239.96,
+    "chg": 0.5682862066695771,
+    "time": "12-22 21:46"
    }
   ]
  },
@@ -132,6 +132,12 @@
     "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBEZkI4UVBQVjQ3eUVmbEhRUUlOWTNsZ2hSODVSaEtSOS1JTi1MNHhHYUZxTktISW9fSHFOcEhpYmJmLWtVaEtFalMxRi14MWhFMjhIcFBSVTBsczBJcUNkUEYycDg?oc=5"
    },
    {
+    "title": "내년 3.9% 성장 전망...반도체 호황, 로봇·AI로 잇는다 [2027 경제정책]",
+    "source": "한국경제TV",
+    "time": "12-22 20:01",
+    "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9fNkVIYThuM0dodFVWeFpKMXpkTU5vcmgzZ3Q3ZW43U0JkSzFlbmZxQ01lVU9NQkphbnk2ZHk4X2pwSmdHSEdNc2RlVWlKWHBoRWRCNFVhdTg2MGp0WTEtZ3lrZXFLV1BPYWpIUUctMDh2Nkk?oc=5"
+   },
+   {
     "title": "[2027 경제정책] 반도체 호조 내수로 파급 전망 속 '민생' 역점",
     "source": "매일일보",
     "time": "12-22 14:09",
@@ -142,12 +148,6 @@
     "source": "전자신문",
     "time": "12-22 10:30",
     "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBteGs2V0VfXy1jaDREQkJkSklJU21Ld1k1UXNKYlZiOGRtanpiT1JqMWRCckUtTVZQVUJ5TGhtZFc0NmtLcTItQTM2OHgzQQ?oc=5"
-   },
-   {
-    "title": "반도체 호황에도 팍팍한 민생…정부, 내년 3.9% 성장 전망",
-    "source": "딜사이트",
-    "time": "12-22 18:04",
-    "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9BekIxTkVKQmJOdThGN1Y4dnpla2VYZjRnb25JbFI4ZVdWQUNORi1ab19EaDFvcFMtUlJZUTVYcmF4RnkteWxtN3Z2RVEzOGM?oc=5"
    }
   ]
  },
