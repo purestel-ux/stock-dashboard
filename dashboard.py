@@ -1,0 +1,313 @@
+"""철호방 시간대별 주식 대시보드
+
+하루 4번(07:30 장전 / 12:10 오전장 / 15:40 마감 / 20:00 저녁) 자료를 모아 docs/index.html 을 새로 만든다.
+GitHub Actions 가 정해진 시간에 실행하고, GitHub Pages 가 docs 폴더를 웹페이지로 보여 준다.
+
+직접 실행:  python dashboard.py            (지금 시각에 맞는 시간대)
+            python dashboard.py --slot close (시간대 지정: morning / midday / close / evening)
+필요한 것:  파이썬 3.9 이상. 추가 설치 없음.
+"""
+import csv, html, json, os, re, sys, time, datetime as dt
+import urllib.request, urllib.parse, xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+
+from rules import eval_rules
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DOCS = os.path.join(HERE, 'docs')
+DATA = os.path.join(DOCS, 'data')
+KST = dt.timezone(dt.timedelta(hours=9))
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+
+SLOTS = {
+    'morning': '07:30 장전 브리핑',
+    'midday': '12:10 오전장 정리',
+    'close': '15:40 마감 정리',
+    'evening': '20:00 저녁 요약',
+}
+GROUPS = {
+    '해외 증시': [('S&P 500', '^GSPC'), ('나스닥', '^IXIC'), ('다우', '^DJI'), ('필라델피아 반도체', '^SOX'), ('VIX', '^VIX')],
+    '미국 선물': [('S&P 선물', 'ES=F'), ('나스닥 선물', 'NQ=F')],
+    '국내 증시': [('코스피', '^KS11'), ('코스닥', '^KQ11')],
+    '환율·금리·원자재': [('원/달러', 'KRW=X'), ('미국 10년물', '^TNX'), ('WTI', 'CL=F'), ('금', 'GC=F'), ('비트코인', 'BTC-USD')],
+}
+PLAN = {   # 시간대별로 모을 것
+    'morning': {'groups': ['해외 증시', '환율·금리·원자재', '국내 증시'], 'news': ['미국 증시 마감', '반도체 주가', '코스피 전망'], 'watch': 'reuse'},
+    'midday': {'groups': ['국내 증시', '환율·금리·원자재'], 'news': ['특징주', '오전장 증시'], 'watch': 'quote'},
+    'close': {'groups': ['국내 증시', '환율·금리·원자재'], 'news': ['마감 시황', '외국인 순매수'], 'watch': 'full'},
+    'evening': {'groups': ['미국 선물', '국내 증시', '환율·금리·원자재'], 'news': ['증시 일정', '반도체 전망'], 'watch': 'reuse'},
+}
+
+
+def http(url, timeout=20):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def chart(sym, days):
+    now = int(time.time())
+    url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}'
+           f'?period1={now - days * 86400}&period2={now}&interval=1d')
+    return json.loads(http(url))['chart']['result'][0]
+
+
+def quote(sym):
+    """현재가(장중이면 지연 시세)와 전일 종가 대비 등락률"""
+    try:
+        res = chart(sym, 10)
+        m = res['meta']
+        closes = [c for c in res['indicators']['quote'][0]['close'] if c is not None]
+        price = m.get('regularMarketPrice') or closes[-1]
+        prev = m.get('chartPreviousClose')
+        # 마지막 봉이 오늘 봉이면 그 전 봉이 전일 종가
+        if len(closes) >= 2:
+            last_day = dt.datetime.fromtimestamp(res['timestamp'][-1], KST).date()
+            mkt_day = dt.datetime.fromtimestamp(m.get('regularMarketTime', res['timestamp'][-1]), KST).date()
+            prev = closes[-2] if last_day == mkt_day else closes[-1]
+        t = dt.datetime.fromtimestamp(m.get('regularMarketTime', 0), KST).strftime('%m-%d %H:%M')
+        return {'price': price, 'chg': (price / prev - 1) * 100 if prev else None, 'time': t}
+    except Exception as e:
+        return {'error': str(e)[:80]}
+
+
+def series(sym):
+    res = chart(sym, 2 * 365)
+    q = res['indicators']['quote'][0]
+    S = {'d': [], 'o': [], 'c': [], 'v': []}
+    for i, t in enumerate(res['timestamp']):
+        if q['close'][i] is not None and q['open'][i] is not None:
+            S['d'].append(dt.datetime.fromtimestamp(t, KST).strftime('%Y-%m-%d'))
+            S['o'].append(q['open'][i]); S['c'].append(q['close'][i]); S['v'].append(q['volume'][i] or 0)
+    return S
+
+
+def news(query, n=6):
+    url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': query + ' when:1d', 'hl': 'ko', 'gl': 'KR', 'ceid': 'KR:ko'})
+    try:
+        root = ET.fromstring(http(url))
+    except Exception as e:
+        return [{'error': str(e)[:80]}]
+    out = []
+    for it in root.iter('item'):
+        title = it.findtext('title') or ''
+        src = it.findtext('source') or ''
+        if src and title.endswith(' - ' + src):
+            title = title[: -len(src) - 3]
+        try:
+            pub = dt.datetime.strptime(it.findtext('pubDate'), '%a, %d %b %Y %H:%M:%S %Z').replace(tzinfo=dt.timezone.utc).astimezone(KST).strftime('%m-%d %H:%M')
+        except Exception:
+            pub = ''
+        out.append({'title': title, 'source': src, 'time': pub, 'link': it.findtext('link') or ''})
+        if len(out) >= n:
+            break
+    return out
+
+
+def read_watchlist():
+    with open(os.path.join(HERE, 'watchlist.csv'), encoding='utf-8-sig') as f:
+        return [r for r in csv.DictReader(f) if r.get('심볼')]
+
+
+def watch_quotes(wl):
+    with ThreadPoolExecutor(8) as ex:
+        qs = list(ex.map(lambda r: quote(r['심볼']), wl))
+    return [{'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **q} for r, q in zip(wl, qs)]
+
+
+def watch_rules(wl):
+    def one(r):
+        try:
+            x = eval_rules(series(r['심볼']))
+            return {'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **x}
+        except Exception as e:
+            return {'name': r['종목명'], 'sym': r['심볼'], 'error': str(e)[:80]}
+    with ThreadPoolExecutor(8) as ex:
+        return list(ex.map(one, wl))
+
+
+def collect(slot):
+    plan = PLAN[slot]
+    data = {'slot': slot, 'title': SLOTS[slot], 'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'groups': {}, 'news': {}}
+    for g in plan['groups']:
+        with ThreadPoolExecutor(6) as ex:
+            qs = list(ex.map(lambda p: quote(p[1]), GROUPS[g]))
+        data['groups'][g] = [{'name': n, 'sym': s, **q} for (n, s), q in zip(GROUPS[g], qs)]
+    for q in plan['news']:
+        data['news'][q] = news(q)
+    wl = read_watchlist()
+    if plan['watch'] in ('quote', 'full'):
+        data['watch'] = watch_quotes(wl)
+    if plan['watch'] == 'full':
+        data['rules'] = watch_rules(wl)
+        data['rules_date'] = next((r['기준일'] for r in data['rules'] if '기준일' in r), '')
+    else:
+        prev = load('close')   # 마지막 마감 정리의 원칙 점검을 다시 보여 준다
+        if prev and prev.get('rules'):
+            data['rules'] = prev['rules']; data['rules_date'] = prev.get('rules_date', '')
+        if slot == 'evening':
+            data['watch'] = watch_quotes(wl)
+    return data
+
+
+def load(slot):
+    p = os.path.join(DATA, slot + '.json')
+    if os.path.exists(p):
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    return None
+
+
+# ---------------------------------------------------------------- HTML
+E = html.escape
+
+
+def fmt(v, d=2):
+    if v is None:
+        return '-'
+    if abs(v) >= 1000:
+        return f'{v:,.0f}'
+    return f'{v:,.{d}f}'
+
+
+def chg(v):
+    if v is None:
+        return '<span class="flat">-</span>'
+    cls = 'up' if v > 0 else 'down' if v < 0 else 'flat'
+    sign = '▲' if v > 0 else '▼' if v < 0 else ''
+    return f'<span class="{cls}">{sign}{abs(v):.2f}%</span>'
+
+
+def section_groups(d):
+    out = []
+    for g, items in d['groups'].items():
+        cards = []
+        for it in items:
+            if 'error' in it:
+                cards.append(f'<div class="card"><div class="n">{E(it["name"])}</div><div class="v flat">갱신 실패</div></div>')
+            else:
+                cards.append(f'<div class="card"><div class="n">{E(it["name"])}</div><div class="v">{fmt(it["price"])}</div><div class="c">{chg(it["chg"])}</div></div>')
+        out.append(f'<h3>{E(g)}</h3><div class="cards">{"".join(cards)}</div>')
+    return ''.join(out)
+
+
+def section_watch(d):
+    w = [x for x in d.get('watch', []) if x.get('chg') is not None]
+    if not w:
+        return ''
+    w.sort(key=lambda x: x['chg'], reverse=True)
+
+    def rows(xs):
+        return ''.join(f'<tr><td>{E(x["name"])}</td><td class="t">{E(x["theme"])}</td><td class="r">{fmt(x["price"], 0)}</td><td class="r">{chg(x["chg"])}</td></tr>' for x in xs)
+    up, down = w[:8], list(reversed(w[-8:]))
+    fail = len(d.get('watch', [])) - len(w)
+    note = f'<p class="muted">시세를 못 가져온 종목 {fail}개</p>' if fail else ''
+    return (f'<h3>관심종목 등락 (철호방 {len(w)}종목)</h3><div class="two">'
+            f'<div><h4>상승 상위</h4><table>{rows(up)}</table></div>'
+            f'<div><h4>하락 상위</h4><table>{rows(down)}</table></div></div>{note}')
+
+
+def section_rules(d, full):
+    rs = [r for r in d.get('rules', []) if 'error' not in r]
+    if not rs:
+        return ''
+
+    def nsig(r):
+        return len(r['충족신호'].split('/')) if r.get('충족신호') else 0
+    rs.sort(key=lambda r: (-nsig(r), len(r.get('경고', '').split('/')) if r.get('경고') else 0))
+    if not full:
+        top = [r for r in rs if nsig(r) >= 2][:8]
+        warn = [r for r in rs if '20일선' in r.get('경고', '')][:8]
+        li = lambda xs: ''.join(f'<li><b>{E(r["name"])}</b> <span class="muted">{E(r["요약"])}</span></li>' for r in xs) or '<li class="muted">없음</li>'
+        return (f'<h3>철호방 원칙 점검 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
+                f'<div class="two"><div><h4>매수 신호 2개 이상</h4><ul>{li(top)}</ul></div>'
+                f'<div><h4>종가 20일선 아래</h4><ul>{li(warn)}</ul></div></div>')
+    head = '<tr><th>종목</th><th>요약</th><th class="r">1년고점대비</th><th class="r">RSI</th></tr>'
+    body = ''.join(f'<tr><td>{E(r["name"])}</td><td class="s">{E(r["요약"])}</td><td class="r">{r["고점대비1년"]}%</td><td class="r">{r["RSI14"]}</td></tr>' for r in rs)
+    return (f'<h3>철호방 원칙 점검 전체 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
+            f'<div class="scroll"><table class="full">{head}{body}</table></div>')
+
+
+def section_news(d):
+    out = ['<h3>뉴스</h3>']
+    for q, items in d['news'].items():
+        lis = []
+        for it in items:
+            if 'error' in it:
+                lis.append('<li class="muted">뉴스를 가져오지 못했어요</li>'); continue
+            lis.append(f'<li><a href="{E(it["link"])}" target="_blank" rel="noopener">{E(it["title"])}</a> <span class="muted">{E(it["source"])} {E(it["time"])}</span></li>')
+        out.append(f'<h4>{E(q)}</h4><ul class="news">{"".join(lis) or "<li class=muted>새 기사 없음</li>"}</ul>')
+    return ''.join(out)
+
+
+def render_slot(d):
+    if not d:
+        return '<p class="muted">아직 이 시간대 자료가 없어요.</p>'
+    full = d['slot'] == 'close'
+    return (f'<p class="muted">갱신 {E(d["updated"])} (한국 시간)</p>'
+            + section_groups(d) + section_watch(d) + section_rules(d, full) + section_news(d))
+
+
+CSS = '''
+:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#86868b;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0;--acc:#1d1d1f}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#98989d;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff;--acc:#f2f2f2}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg);line-height:1.45}
+main{max-width:920px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h3{font-size:16px;margin:22px 0 8px}h4{font-size:13px;margin:10px 0 6px;color:var(--mut);font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:18px;padding:7px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.pane{display:none}.pane.on{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.card .n{font-size:12px;color:var(--mut)}.card .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.card .c{font-size:13px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mut)}.muted{color:var(--mut);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:10px;overflow:hidden}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}th{font-size:12px;color:var(--mut);font-weight:600}
+.r{text-align:right}.t{color:var(--mut);font-size:12px}.s{font-size:12px}.scroll{overflow-x:auto}
+ul{margin:0;padding-left:18px}li{margin:4px 0;font-size:14px}ul.news a{color:var(--fg);text-decoration:none}ul.news a:hover{text-decoration:underline}
+footer{margin:28px 0 12px;color:var(--mut);font-size:12px}
+'''
+
+JS = '''
+const b=[...document.querySelectorAll('.tabs button')],p=[...document.querySelectorAll('.pane')];
+function show(k){b.forEach(x=>x.classList.toggle('on',x.dataset.k===k));p.forEach(x=>x.classList.toggle('on',x.id==='pane-'+k));try{history.replaceState(null,'','#'+k)}catch(e){}}
+b.forEach(x=>x.onclick=()=>show(x.dataset.k));
+const h=location.hash.slice(1);show(h&&document.getElementById('pane-'+h)?h:document.body.dataset.latest);
+'''
+
+
+def build_page(latest):
+    datas = {k: load(k) for k in SLOTS}
+    tabs = ''.join(f'<button data-k="{k}">{E(v)}</button>' for k, v in SLOTS.items())
+    panes = ''.join(f'<section class="pane" id="pane-{k}">{render_slot(datas[k])}</section>' for k in SLOTS)
+    return f'''<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>철호방 시간대별 대시보드</title><meta name="robots" content="noindex"><style>{CSS}</style></head>
+<body data-latest="{latest}"><main>
+<h1>철호방 시간대별 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)</div>
+<nav class="tabs">{tabs}</nav>{panes}
+<footer>시세: 야후 파이낸스(지연 시세) · 뉴스: 구글 뉴스 · 원칙: 철호방 방장 발언에서 정리한 기준.<br>
+원칙에 해당하는지 정리한 자료이며 매수·매도 추천이 아닙니다.</footer>
+</main><script>{JS}</script></body></html>'''
+
+
+def pick_slot(now):
+    h = now.hour + now.minute / 60
+    return 'morning' if h < 10 else 'midday' if h < 14 else 'close' if h < 18 else 'evening'
+
+
+def main():
+    args = sys.argv[1:]
+    slot = args[args.index('--slot') + 1] if '--slot' in args else pick_slot(dt.datetime.now(KST))
+    os.makedirs(DATA, exist_ok=True)
+    d = collect(slot)
+    with open(os.path.join(DATA, slot + '.json'), 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(DOCS, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(build_page(slot))
+    ok = sum(1 for g in d['groups'].values() for x in g if 'error' not in x)
+    print(f'{SLOTS[slot]} 갱신 완료: 지표 {ok}개, 관심종목 {len(d.get("watch", []))}개, 원칙 점검 {len(d.get("rules", []))}개')
+
+
+if __name__ == '__main__':
+    main()
