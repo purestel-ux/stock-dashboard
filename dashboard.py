@@ -1,4 +1,4 @@
-"""철호방 시간대별 주식 대시보드
+"""시간대별 주식 대시보드
 
 하루 4번(07:30 장전 / 12:10 오전장 / 15:40 마감 / 20:00 저녁) 자료를 모아 docs/index.html 을 새로 만든다.
 GitHub Actions 가 정해진 시간에 실행하고, GitHub Pages 가 docs 폴더를 웹페이지로 보여 준다.
@@ -202,7 +202,7 @@ def section_watch(d):
     up, down = w[:8], list(reversed(w[-8:]))
     fail = len(d.get('watch', [])) - len(w)
     note = f'<p class="muted">시세를 못 가져온 종목 {fail}개</p>' if fail else ''
-    return (f'<h3>관심종목 등락 (철호방 {len(w)}종목)</h3><div class="two">'
+    return (f'<h3>관심종목 등락 ({len(w)}종목)</h3><div class="two">'
             f'<div><h4>상승 상위</h4><table>{rows(up)}</table></div>'
             f'<div><h4>하락 상위</h4><table>{rows(down)}</table></div></div>{note}')
 
@@ -219,12 +219,12 @@ def section_rules(d, full):
         top = [r for r in rs if nsig(r) >= 2][:8]
         warn = [r for r in rs if '20일선' in r.get('경고', '')][:8]
         li = lambda xs: ''.join(f'<li><b>{E(r["name"])}</b> <span class="muted">{E(r["요약"])}</span></li>' for r in xs) or '<li class="muted">없음</li>'
-        return (f'<h3>철호방 원칙 점검 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
+        return (f'<h3>원칙 점검 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
                 f'<div class="two"><div><h4>매수 신호 2개 이상</h4><ul>{li(top)}</ul></div>'
                 f'<div><h4>종가 20일선 아래</h4><ul>{li(warn)}</ul></div></div>')
     head = '<tr><th>종목</th><th>요약</th><th class="r">1년고점대비</th><th class="r">RSI</th></tr>'
     body = ''.join(f'<tr><td>{E(r["name"])}</td><td class="s">{E(r["요약"])}</td><td class="r">{r["고점대비1년"]}%</td><td class="r">{r["RSI14"]}</td></tr>' for r in rs)
-    return (f'<h3>철호방 원칙 점검 전체 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
+    return (f'<h3>원칙 점검 전체 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
             f'<div class="scroll"><table class="full">{head}{body}</table></div>')
 
 
@@ -282,11 +282,11 @@ def build_page(latest):
     panes = ''.join(f'<section class="pane" id="pane-{k}">{render_slot(datas[k])}</section>' for k in SLOTS)
     return f'''<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>철호방 시간대별 대시보드</title><meta name="robots" content="noindex"><style>{CSS}</style></head>
+<title>주식 대시보드</title><meta name="robots" content="noindex"><style>{CSS}</style></head>
 <body data-latest="{latest}"><main>
-<h1>철호방 시간대별 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)</div>
+<h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)</div>
 <nav class="tabs">{tabs}</nav>{panes}
-<footer>시세: 야후 파이낸스(지연 시세) · 뉴스: 구글 뉴스 · 원칙: 철호방 방장 발언에서 정리한 기준.<br>
+<footer>시세: 야후 파이낸스(지연 시세) · 뉴스: 구글 뉴스 · 원칙: 직접 정리한 점검 기준.<br>
 원칙에 해당하는지 정리한 자료이며 매수·매도 추천이 아닙니다.</footer>
 </main><script>{JS}</script></body></html>'''
 

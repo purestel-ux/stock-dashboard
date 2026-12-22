@@ -1,4 +1,4 @@
-"""철호방 매매 원칙 판정. "04 주식 평가" 폴더 evaluate.py 의 eval_rules 와 같은 코드라 바꿀 때 함께 바꾼다."""
+"""매매 원칙 판정. "04 주식 평가" 폴더 evaluate.py 의 eval_rules 와 같은 코드라 바꿀 때 함께 바꾼다."""
 
 
 def eval_rules(S, avg=None):
