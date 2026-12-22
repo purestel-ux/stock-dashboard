@@ -215,17 +215,33 @@ def section_rules(d, full):
     def nsig(r):
         return len(r['충족신호'].split('/')) if r.get('충족신호') else 0
     rs.sort(key=lambda r: (-nsig(r), len(r.get('경고', '').split('/')) if r.get('경고') else 0))
+    above = [r for r in rs if nsig(r) >= 2 and not r['이탈20일선']]
+    below = [r for r in rs if nsig(r) >= 2 and r['이탈20일선']]
+    weak = [r for r in rs if nsig(r) < 2 and r['이탈20일선']]
+    date = f'<span class="muted">(기준일 {E(d.get("rules_date", ""))})</span>'
+    note = ('<p class="muted">추천 목록이 아니라 상태 요약입니다. 과거 2년 검증에서 신호 개수는 이후 수익률과 거의 관계가 없었고, '
+            '신호가 있어도 20일선 아래인 종목은 다소 약했습니다. "1년 고점"은 최근 1년 최고 종가 대비 등락입니다.</p>')
+
+    def tbl(xs):
+        if not xs:
+            return '<p class="muted">없음</p>'
+        rows = ''.join(f'<tr><td>{E(r["name"])}{warn(r)}</td><td class="r">{nsig(r)}개</td><td class="r">{r["고점대비1년"]:.1f}%</td></tr>' for r in xs)
+        return f'<table><tr><th>종목</th><th class="r">신호</th><th class="r">1년 고점</th></tr>{rows}</table>'
+
+    def warn(r):
+        w = [x for x in r.get('경고', '').split('/') if x and '20일선 아래' not in x]
+        return f'<div class="muted">{E(", ".join(w))}</div>' if w else ''
+    split = (f'<div class="two"><div><h4>신호 2개 이상 · 20일선 위 ({len(above)})</h4>{tbl(above)}</div>'
+             f'<div><h4>신호 2개 이상 · 20일선 아래 ({len(below)})</h4>{tbl(below)}</div></div>')
     if not full:
-        top = [r for r in rs if nsig(r) >= 2][:8]
-        warn = [r for r in rs if '20일선' in r.get('경고', '')][:8]
-        li = lambda xs: ''.join(f'<li><b>{E(r["name"])}</b> <span class="muted">{E(r["요약"])}</span></li>' for r in xs) or '<li class="muted">없음</li>'
-        return (f'<h3>원칙 점검 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
-                f'<div class="two"><div><h4>매수 신호 2개 이상</h4><ul>{li(top)}</ul></div>'
-                f'<div><h4>종가 20일선 아래</h4><ul>{li(warn)}</ul></div></div>')
-    head = '<tr><th>종목</th><th>요약</th><th class="r">1년고점대비</th><th class="r">RSI</th></tr>'
-    body = ''.join(f'<tr><td>{E(r["name"])}</td><td class="s">{E(r["요약"])}</td><td class="r">{r["고점대비1년"]}%</td><td class="r">{r["RSI14"]}</td></tr>' for r in rs)
-    return (f'<h3>원칙 점검 전체 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
-            f'<div class="scroll"><table class="full">{head}{body}</table></div>')
+        names = ', '.join(E(r['name']) for r in weak) or '없음'
+        return (f'<h3>원칙 점검 {date}</h3>{note}{split}'
+                f'<h4>신호 0~1개 · 20일선 아래 ({len(weak)})</h4><p class="s">{names}</p>')
+    head = '<tr><th>종목</th><th>요약</th><th>20일선</th><th class="r">1년 고점</th><th class="r">RSI</th></tr>'
+    body = ''.join(f'<tr><td>{E(r["name"])}</td><td class="s">{E(r["요약"])}</td><td class="nw">{"아래" if r["이탈20일선"] else "위"}</td>'
+                   f'<td class="r">{r["고점대비1년"]:.1f}%</td><td class="r">{r["RSI14"]}</td></tr>' for r in rs)
+    return (f'<h3>원칙 점검 {date}</h3>{note}{split}'
+            f'<h4>전체 {len(rs)}종목</h4><div class="scroll"><table class="full">{head}{body}</table></div>')
 
 
 def section_news(d):
@@ -263,7 +279,7 @@ main{max-width:920px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
 table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:10px;overflow:hidden}
 td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}th{font-size:12px;color:var(--mut);font-weight:600}
-.r{text-align:right}.t{color:var(--mut);font-size:12px}.s{font-size:12px}.scroll{overflow-x:auto}
+.r{text-align:right;white-space:nowrap}.nw{white-space:nowrap}.t{color:var(--mut);font-size:12px}.s{font-size:12px}.scroll{overflow-x:auto}
 ul{margin:0;padding-left:18px}li{margin:4px 0;font-size:14px}ul.news a{color:var(--fg);text-decoration:none}ul.news a:hover{text-decoration:underline}
 footer{margin:28px 0 12px;color:var(--mut);font-size:12px}
 '''
