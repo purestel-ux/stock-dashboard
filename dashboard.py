@@ -115,10 +115,36 @@ def watch_quotes(wl):
     return [{'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **q} for r, q in zip(wl, qs)]
 
 
+CHARTS = {}   # 심볼 → 차트 자료. 마감 정리 때 채워서 docs/data/charts.json 에 저장
+
+
+def pack_chart(name, S, n=125):
+    """최근 n거래일(약 6개월) 종가와 20일선·60일선. 값은 종가 기준"""
+    c = S['c']
+    lo = max(0, len(c) - n)
+    dig = 0 if c[-1] >= 5000 else 2
+
+    def ma(k):
+        return [None if i < k - 1 else round(sum(c[i - k + 1:i + 1]) / k, dig) for i in range(lo, len(c))]
+    return {'n': name, 'd': [d[2:].replace('-', '') for d in S['d'][lo:]], 'c': [round(v, dig) for v in c[lo:]], 'm20': ma(20), 'm60': ma(60)}
+
+
+def index_charts():
+    def one(p):
+        try:
+            CHARTS[p[1]] = pack_chart(p[0], series(p[1]))
+        except Exception as e:
+            print('차트 자료 실패:', p[0], str(e)[:80])
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(one, [p for g in GROUPS.values() for p in g]))
+
+
 def watch_rules(wl):
     def one(r):
         try:
-            x = eval_rules(series(r['심볼']))
+            S = series(r['심볼'])
+            x = eval_rules(S)
+            CHARTS[r['심볼']] = pack_chart(r['종목명'], S)
             return {'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **x}
         except Exception as e:
             return {'name': r['종목명'], 'sym': r['심볼'], 'error': str(e)[:80]}
@@ -140,6 +166,10 @@ def collect(slot):
         data['watch'] = watch_quotes(wl)
     if plan['watch'] == 'full':
         data['rules'] = watch_rules(wl)
+        index_charts()
+        if CHARTS:
+            with open(os.path.join(DATA, 'charts.json'), 'w', encoding='utf-8') as f:
+                json.dump(CHARTS, f, ensure_ascii=False, separators=(',', ':'))
         data['rules_date'] = next((r['기준일'] for r in data['rules'] if '기준일' in r), '')
     else:
         prev = load('close')   # 마지막 마감 정리의 원칙 점검을 다시 보여 준다
@@ -178,6 +208,10 @@ def chg(v):
     return f'<span class="{cls}">{sign}{abs(v):.2f}%</span>'
 
 
+def nm(x):
+    return f'<button class="nm" data-s="{E(x["sym"])}">{E(x["name"])}</button>'
+
+
 def section_groups(d):
     out = []
     for g, items in d['groups'].items():
@@ -186,7 +220,7 @@ def section_groups(d):
             if 'error' in it:
                 cards.append(f'<div class="card"><div class="n">{E(it["name"])}</div><div class="v flat">갱신 실패</div></div>')
             else:
-                cards.append(f'<div class="card"><div class="n">{E(it["name"])}</div><div class="v">{fmt(it["price"])}</div><div class="c">{chg(it["chg"])}</div></div>')
+                cards.append(f'<button class="card" data-s="{E(it["sym"])}"><div class="n">{E(it["name"])}</div><div class="v">{fmt(it["price"])}</div><div class="c">{chg(it["chg"])}</div></button>')
         out.append(f'<h3>{E(g)}</h3><div class="cards">{"".join(cards)}</div>')
     return ''.join(out)
 
@@ -198,7 +232,7 @@ def section_watch(d):
     w.sort(key=lambda x: x['chg'], reverse=True)
 
     def rows(xs):
-        return ''.join(f'<tr><td>{E(x["name"])} <span class="muted">{E(x["theme"])}</span></td><td class="r">{fmt(x["price"], 0)}</td><td class="r">{chg(x["chg"])}</td></tr>' for x in xs)
+        return ''.join(f'<tr><td>{nm(x)} <span class="muted">{E(x["theme"])}</span></td><td class="r">{fmt(x["price"], 0)}</td><td class="r">{chg(x["chg"])}</td></tr>' for x in xs)
     up, down = w[:8], list(reversed(w[-8:]))
     fail = len(d.get('watch', [])) - len(w)
     note = f'<p class="muted">시세를 못 가져온 종목 {fail}개</p>' if fail else ''
@@ -225,7 +259,7 @@ def section_rules(d, full):
     def tbl(xs):
         if not xs:
             return '<p class="muted">없음</p>'
-        rows = ''.join(f'<tr><td>{E(r["name"])}{warn(r)}</td><td class="r">{nsig(r)}개</td><td class="r">{r["고점대비1년"]:.1f}%</td></tr>' for r in xs)
+        rows = ''.join(f'<tr><td>{nm(r)}{warn(r)}</td><td class="r">{nsig(r)}개</td><td class="r">{r["고점대비1년"]:.1f}%</td></tr>' for r in xs)
         return f'<table class="k3"><tr><th>종목</th><th class="r">신호</th><th class="r">1년 고점</th></tr>{rows}</table>'
 
     def warn(r):
@@ -234,13 +268,13 @@ def section_rules(d, full):
     split = (f'<div class="two"><div><h4>신호 2개 이상 · 20일선 위 ({len(above)})</h4>{tbl(above)}</div>'
              f'<div><h4>신호 2개 이상 · 20일선 아래 ({len(below)})</h4>{tbl(below)}</div></div>')
     if not full:
-        names = ', '.join(E(r['name']) for r in weak) or '없음'
+        names = ', '.join(nm(r) for r in weak) or '없음'
         return (f'<h3>원칙 점검 {date}</h3>{note}{split}'
                 f'<h4>신호 0~1개 · 20일선 아래 ({len(weak)})</h4><p class="s">{names}</p>')
     head = '<tr><th>종목</th><th class="r">20일선</th><th class="r">1년 고점</th><th class="r">RSI</th></tr>'
 
     def row(r):
-        return (f'<tr><td>{E(r["name"])}<div class="muted">{E(r["요약"])}</div></td>'
+        return (f'<tr><td>{nm(r)}<div class="muted">{E(r["요약"])}</div></td>'
                 f'<td class="r">{"아래" if r["이탈20일선"] else "위"}</td>'
                 f'<td class="r">{r["고점대비1년"]:.1f}%</td><td class="r">{r["RSI14"]}</td></tr>')
     half = (len(rs) + 1) // 2
@@ -271,8 +305,8 @@ def render_slot(d):
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
 CSS = '''
-:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#6e6e73;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff}}
+:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#6e6e73;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0;--m20:#eb6834;--m60:#4a3aa7}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff;--m20:#d95926;--m60:#9085e9}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:"Samsung One UI",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:960px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -291,11 +325,20 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-v
 .r{text-align:right;white-space:nowrap}.s{font-size:14px}
 .q td:nth-child(2){width:27%}.q td:nth-child(3){width:26%}
 .k3 th:nth-child(2){width:18%}.k3 th:nth-child(3){width:25%}
-.k4 th:nth-child(2){width:17%}.k4 th:nth-child(3){width:21%}.k4 th:nth-child(4){width:13%}
+.k4 tr>:nth-child(2){width:17%}.k4 tr>:nth-child(3){width:21%}.k4 tr>:nth-child(4){width:13%}
 .join{gap:0}.join table{border-radius:0}.join table+table tr:first-child{display:none}
 ul{margin:0;padding:0;list-style:none}ul.news li{border-bottom:1px solid var(--line);font-size:15px}ul.news a{display:block;padding:10px 2px;color:var(--fg);text-decoration:none}ul.news a .muted{display:block;margin-top:2px}
 footer{margin:28px 0 8px;color:var(--mut);font-size:12.5px}
+button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.nm{font:inherit;color:inherit;background:none;border:0;padding:6px 0;margin:-6px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--fg);width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#cv{touch-action:pan-y;margin-top:6px}#cv svg{display:block;width:100%}#cv text{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}#cr{min-height:38px;margin-top:6px}
 @media(min-width:600px){
+dialog{max-width:640px;margin:auto;border-radius:20px;padding:20px}
 main{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}h1{font-size:22px}
 .tabs{gap:8px;margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}.tabs button{min-height:46px}.tabs b,.tabs span{display:inline;font-size:15px}.tabs b{margin-right:5px}
 .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.card{padding:11px 12px}.card .n{font-size:13px}.card .v{font-size:20px}
@@ -304,11 +347,37 @@ table{font-size:14px}.join table{border-radius:12px}.join table+table tr:first-c
 }
 '''
 
-JS = '''
+JS = r'''
 const b=[...document.querySelectorAll('.tabs button')],p=[...document.querySelectorAll('.pane')];
 function show(k){b.forEach(x=>x.classList.toggle('on',x.dataset.k===k));p.forEach(x=>x.classList.toggle('on',x.id==='pane-'+k));try{history.replaceState(null,'','#'+k)}catch(e){}}
 b.forEach(x=>x.onclick=()=>show(x.dataset.k));
 const h=location.hash.slice(1);show(h&&document.getElementById('pane-'+h)?h:document.body.dataset.latest);
+
+/* 차트 */
+const $=x=>document.getElementById(x),dlg=$('dlg');let CH=null,cur=null,rng=63;
+const nf=v=>v==null?'-':v.toLocaleString('ko-KR',{maximumFractionDigits:v>=1000?0:2}),df=d=>+d.slice(2,4)+'/'+ +d.slice(4);
+const pc=v=>`<span class="${v>0?'up':v<0?'down':'flat'}">${v>0?'▲':v<0?'▼':''}${Math.abs(v).toFixed(2)}%</span>`;
+async function openC(sym){try{if(!CH){const r=await fetch('data/charts.json');if(!r.ok)throw 0;CH=await r.json();}cur=CH[sym];}catch(e){cur=null;CH=null;}
+ if(!dlg.open)dlg.showModal();draw();if(!cur)$('ct').textContent='차트 자료가 아직 없어요';}
+function draw(){document.querySelectorAll('.rg button').forEach(x=>{const o=+x.dataset.r===rng;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});
+ $('cv').innerHTML='';$('cr').textContent='';$('cp').innerHTML='';if(!cur)return;
+ const k=cur.c.length,a=Math.max(0,k-rng),D=cur.d.slice(a),C=cur.c.slice(a),A=cur.m20.slice(a),B=cur.m60.slice(a),n=C.length;
+ $('ct').textContent=cur.n;$('cp').innerHTML=nf(C[n-1])+' <span class="muted">기간 등락</span> '+pc((C[n-1]/C[0]-1)*100)+' <span class="muted">'+df(D[n-1])+' 종가</span>';
+ const W=$('cv').clientWidth,H=Math.min(300,Math.max(170,innerHeight*.36)),all=[...C,...A,...B].filter(v=>v!=null);
+ let lo=Math.min(...all),hi=Math.max(...all);const raw=(hi-lo||hi*.02)/3,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);
+ lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;const tk=[];for(let v=lo;v<=hi+st/2;v+=st)tk.push(v);
+ const R=Math.max(...tk.map(v=>nf(v).length))*7.2+10,w=W-R,h=H-24,X=i=>4+i/(n-1)*(w-10),Y=v=>8+(hi-v)/(hi-lo)*(h-12);
+ const L=(s,c,z)=>{let o='',m=1;s.forEach((v,i)=>{if(v==null){m=1;return;}o+=(m?'M':'L')+X(i).toFixed(1)+' '+Y(v).toFixed(1);m=0;});return `<path d="${o}" fill="none" stroke="${c}" stroke-width="${z}" stroke-linejoin="round" stroke-linecap="round"/>`;};
+ let g=tk.map(v=>`<line x1="0" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`).join('');
+ [0,1,2,3].forEach(q=>{const i=Math.round(q*(n-1)/3);g+=`<text x="${X(i)}" y="${H-3}" text-anchor="${q==0?'start':q==3?'end':'middle'}">${df(D[i])}</text>`;});
+ $('cv').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${cur.n} 최근 ${n}거래일 종가와 20일선, 60일선">${g}${L(B,'var(--m60)',2)}${L(A,'var(--m20)',2)}${L(C,'var(--fg)',2.2)}<g id="ch"><line y1="8" y2="${h}" stroke="var(--mut)" stroke-dasharray="3 3"/><circle r="5" fill="var(--fg)" stroke="var(--card)" stroke-width="2"/></g></svg>`;
+ const at=i=>{const G=$('ch');G.children[0].setAttribute('x1',X(i));G.children[0].setAttribute('x2',X(i));G.children[1].setAttribute('cx',X(i));G.children[1].setAttribute('cy',Y(C[i]));
+  const j=a+i,pv=j?cur.c[j-1]:null;$('cr').innerHTML=`<b>${df(D[i])}</b> 종가 ${nf(C[i])} ${pv?pc((C[i]/pv-1)*100):''}<br>20일선 ${nf(A[i])} · 60일선 ${nf(B[i])}`;};
+ at(n-1);const mv=e=>{const b=$('cv').getBoundingClientRect();at(Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left-4)/(w-10)*(n-1)))));};$('cv').onpointermove=mv;$('cv').onpointerdown=mv;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)openC(t.dataset.s);});
+document.querySelectorAll('.rg button').forEach(x=>x.onclick=()=>{rng=+x.dataset.r;draw();});
+$('cx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
+let lw=innerWidth;addEventListener('resize',()=>{if(dlg.open&&innerWidth!==lw)draw();lw=innerWidth;});
 '''
 
 
@@ -321,11 +390,15 @@ def build_page(latest):
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
 <title>주식 대시보드</title><meta name="robots" content="noindex"><style>{CSS}</style></head>
 <body data-latest="{latest}"><main>
-<h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)</div>
+<h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)<br>종목이나 지수를 누르면 최근 6개월 차트가 열립니다.</div>
 <nav class="tabs">{tabs}</nav>{panes}
 <footer>시세: 야후 파이낸스(지연 시세) · 뉴스: 구글 뉴스 · 원칙: 직접 정리한 점검 기준.<br>
 원칙에 해당하는지 정리한 자료이며 매수·매도 추천이 아닙니다.</footer>
-</main><script>{JS}</script></body></html>'''
+</main>
+<dialog id="dlg"><div class="dh"><div><b id="ct"></b><div id="cp"></div></div><button id="cx" aria-label="닫기">✕</button></div>
+<div class="rg" role="group" aria-label="기간"><button data-r="21">1개월</button><button data-r="63">3개월</button><button data-r="125">6개월</button></div>
+<div class="lg"><span><i style="background:var(--fg)"></i>종가</span><span><i style="background:var(--m20)"></i>20일선</span><span><i style="background:var(--m60)"></i>60일선</span></div>
+<div id="cv"></div><div id="cr" class="muted" aria-live="polite"></div></dialog><script>{JS}</script></body></html>'''
 
 
 def pick_slot(now):
