@@ -119,11 +119,11 @@ PERIODS = {21: '1개월', 63: '3개월', 125: '6개월'}   # 차트의 기간 �
 
 
 def halted(S):
-    """마지막 날부터 거꾸로 거래량 0이 이어진 거래일 수. 2일 이상이면 거래정지로 의심한다"""
+    """마지막 날부터 거꾸로 거래량 0이 2일 이상 이어지면 거래정지로 의심하고 마지막 거래일을 돌려준다"""
     n = 0
     while n < len(S['v']) and not S['v'][-1 - n]:
         n += 1
-    return n if n >= 2 else 0
+    return S['d'][-1 - n] if 2 <= n < len(S['v']) else ''
 
 
 CHARTS = {}   # 심볼 → 차트 자료. 마감 정리 때 채워서 docs/data/charts.json 에 저장
@@ -273,7 +273,7 @@ def section_rank(d):
                    f'<div><h4>수익률 하위</h4>{tbl(xs[::-1][:5])}</div></div></div>')
     note = ''
     if halt:
-        note = '<div class="halt"><b>거래정지 의심</b> ' + ', '.join(f'{nm(r)} <span class="muted">{r["거래없음"]}거래일째 거래 없음 · 마지막 가격 {r["종가"]:,}원</span>' for r in halt) + '<div class="muted">순위와 신호 목록에서 뺐습니다. 공시를 확인하세요.</div></div>'
+        note = '<div class="halt"><b>거래정지 의심</b> ' + ', '.join(f'{nm(r)} <span class="muted">마지막 거래 {int(r["거래없음"][5:7])}/{int(r["거래없음"][8:])} · {r["종가"]:,}원</span>' for r in halt) + '<div class="muted">순위와 신호 목록에서 뺐습니다. 공시를 확인하세요.</div></div>'
     return (f'<h3>기간별 수익률 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>{note}'
             f'<div class="rg rp" role="group" aria-label="순위 기간">{"".join(btn)}</div>{"".join(blk)}')
 
@@ -401,7 +401,7 @@ async function openC(sym){try{if(!CH){const r=await fetch('data/charts.json');if
 function draw(){document.querySelectorAll('#dlg .rg button').forEach(x=>{const o=+x.dataset.r===rng;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});
  $('cv').innerHTML='';$('cr').textContent='';$('cp').innerHTML='';if(!cur)return;
  const k=cur.c.length,a=Math.max(0,k-rng),D=cur.d.slice(a),C=cur.c.slice(a),A=cur.m20.slice(a),B=cur.m60.slice(a),n=C.length;
- $('ct').textContent=cur.n;$('cp').innerHTML=nf(C[n-1])+' <span class="muted">기간 등락</span> '+pc((C[n-1]/C[0]-1)*100)+' <span class="muted">'+df(D[n-1])+' 종가</span>'+(cur.h?'<br><b>거래정지 의심</b> <span class="muted">'+cur.h+'거래일째 거래 없음</span>':'');
+ $('ct').textContent=cur.n;$('cp').innerHTML=nf(C[n-1])+' <span class="muted">기간 등락</span> '+pc((C[n-1]/C[0]-1)*100)+' <span class="muted">'+df(D[n-1])+' 종가</span>'+(cur.h?'<br><b>거래정지 의심</b> <span class="muted">마지막 거래 '+df(cur.h.slice(2).replaceAll('-',''))+'</span>':'');
  const W=$('cv').clientWidth,H=Math.min(300,Math.max(170,innerHeight*.36)),all=[...C,...A,...B].filter(v=>v!=null);
  let lo=Math.min(...all),hi=Math.max(...all);const raw=(hi-lo||hi*.02)/3,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);
  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;const tk=[];for(let v=lo;v<=hi+st/2;v+=st)tk.push(v);
