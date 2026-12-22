@@ -198,13 +198,13 @@ def section_watch(d):
     w.sort(key=lambda x: x['chg'], reverse=True)
 
     def rows(xs):
-        return ''.join(f'<tr><td>{E(x["name"])}</td><td class="t">{E(x["theme"])}</td><td class="r">{fmt(x["price"], 0)}</td><td class="r">{chg(x["chg"])}</td></tr>' for x in xs)
+        return ''.join(f'<tr><td>{E(x["name"])} <span class="muted">{E(x["theme"])}</span></td><td class="r">{fmt(x["price"], 0)}</td><td class="r">{chg(x["chg"])}</td></tr>' for x in xs)
     up, down = w[:8], list(reversed(w[-8:]))
     fail = len(d.get('watch', [])) - len(w)
     note = f'<p class="muted">시세를 못 가져온 종목 {fail}개</p>' if fail else ''
     return (f'<h3>관심종목 등락 ({len(w)}종목)</h3><div class="two">'
-            f'<div><h4>상승 상위</h4><table>{rows(up)}</table></div>'
-            f'<div><h4>하락 상위</h4><table>{rows(down)}</table></div></div>{note}')
+            f'<div><h4>상승 상위</h4><table class="q">{rows(up)}</table></div>'
+            f'<div><h4>하락 상위</h4><table class="q">{rows(down)}</table></div></div>{note}')
 
 
 def section_rules(d, full):
@@ -226,7 +226,7 @@ def section_rules(d, full):
         if not xs:
             return '<p class="muted">없음</p>'
         rows = ''.join(f'<tr><td>{E(r["name"])}{warn(r)}</td><td class="r">{nsig(r)}개</td><td class="r">{r["고점대비1년"]:.1f}%</td></tr>' for r in xs)
-        return f'<table><tr><th>종목</th><th class="r">신호</th><th class="r">1년 고점</th></tr>{rows}</table>'
+        return f'<table class="k3"><tr><th>종목</th><th class="r">신호</th><th class="r">1년 고점</th></tr>{rows}</table>'
 
     def warn(r):
         w = [x for x in r.get('경고', '').split('/') if x and '20일선 아래' not in x]
@@ -237,23 +237,28 @@ def section_rules(d, full):
         names = ', '.join(E(r['name']) for r in weak) or '없음'
         return (f'<h3>원칙 점검 {date}</h3>{note}{split}'
                 f'<h4>신호 0~1개 · 20일선 아래 ({len(weak)})</h4><p class="s">{names}</p>')
-    head = '<tr><th>종목</th><th>요약</th><th>20일선</th><th class="r">1년 고점</th><th class="r">RSI</th></tr>'
-    body = ''.join(f'<tr><td>{E(r["name"])}</td><td class="s">{E(r["요약"])}</td><td class="nw">{"아래" if r["이탈20일선"] else "위"}</td>'
-                   f'<td class="r">{r["고점대비1년"]:.1f}%</td><td class="r">{r["RSI14"]}</td></tr>' for r in rs)
-    return (f'<h3>원칙 점검 {date}</h3>{note}{split}'
-            f'<h4>전체 {len(rs)}종목</h4><div class="scroll"><table class="full">{head}{body}</table></div>')
+    head = '<tr><th>종목</th><th class="r">20일선</th><th class="r">1년 고점</th><th class="r">RSI</th></tr>'
+
+    def row(r):
+        return (f'<tr><td>{E(r["name"])}<div class="muted">{E(r["요약"])}</div></td>'
+                f'<td class="r">{"아래" if r["이탈20일선"] else "위"}</td>'
+                f'<td class="r">{r["고점대비1년"]:.1f}%</td><td class="r">{r["RSI14"]}</td></tr>')
+    half = (len(rs) + 1) // 2
+    left, right = (''.join(row(r) for r in xs) for xs in (rs[:half], rs[half:]))
+    return (f'<h3>원칙 점검 {date}</h3>{note}{split}<h4>전체 {len(rs)}종목</h4>'
+            f'<div class="two join"><table class="k4">{head}{left}</table><table class="k4">{head}{right}</table></div>')
 
 
 def section_news(d):
-    out = ['<h3>뉴스</h3>']
+    out = []
     for q, items in d['news'].items():
         lis = []
         for it in items:
             if 'error' in it:
                 lis.append('<li class="muted">뉴스를 가져오지 못했어요</li>'); continue
-            lis.append(f'<li><a href="{E(it["link"])}" target="_blank" rel="noopener">{E(it["title"])}</a> <span class="muted">{E(it["source"])} {E(it["time"])}</span></li>')
-        out.append(f'<h4>{E(q)}</h4><ul class="news">{"".join(lis) or "<li class=muted>새 기사 없음</li>"}</ul>')
-    return ''.join(out)
+            lis.append(f'<li><a href="{E(it["link"])}" target="_blank" rel="noopener">{E(it["title"])}<span class="muted">{E(it["source"])} · {E(it["time"])}</span></a></li>')
+        out.append(f'<div><h4>{E(q)}</h4><ul class="news">{"".join(lis) or "<li class=muted>새 기사 없음</li>"}</ul></div>')
+    return '<h3>뉴스</h3><div class="two">' + ''.join(out) + '</div>'
 
 
 def render_slot(d):
@@ -264,24 +269,39 @@ def render_slot(d):
             + section_groups(d) + section_watch(d) + section_rules(d, full) + section_news(d))
 
 
+# 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
 CSS = '''
-:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#86868b;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0;--acc:#1d1d1f}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#98989d;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff;--acc:#f2f2f2}}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg);line-height:1.45}
-main{max-width:920px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h3{font-size:16px;margin:22px 0 8px}h4{font-size:13px;margin:10px 0 6px;color:var(--mut);font-weight:600}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
-.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:18px;padding:7px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
-.tabs button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#6e6e73;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Samsung One UI",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:960px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1{font-size:19px;margin:2px 0}h3{font-size:17px;margin:24px 0 8px}h4{font-size:14px;margin:12px 0 6px;color:var(--mut);font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px -12px 4px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+.tabs button{min-height:50px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:4px 2px;font:inherit;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabs b,.tabs span{display:block;white-space:nowrap}.tabs b{font-size:15px;font-variant-numeric:tabular-nums}.tabs span{font-size:12px;letter-spacing:-.02em}
+.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .pane{display:none}.pane.on{display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.card .n{font-size:12px;color:var(--mut)}.card .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.card .c{font-size:13px}
-.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mut)}.muted{color:var(--mut);font-size:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:10px;overflow:hidden}
-td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}th{font-size:12px;color:var(--mut);font-weight:600}
-.r{text-align:right;white-space:nowrap}.nw{white-space:nowrap}.t{color:var(--mut);font-size:12px}.s{font-size:12px}.scroll{overflow-x:auto}
-ul{margin:0;padding-left:18px}li{margin:4px 0;font-size:14px}ul.news a{color:var(--fg);text-decoration:none}ul.news a:hover{text-decoration:underline}
-footer{margin:28px 0 12px;color:var(--mut);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 8px;min-width:0}.card .n{font-size:12px;color:var(--mut);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.card .c{font-size:13px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mut)}.muted{color:var(--mut);font-size:12.5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden;table-layout:fixed}
+td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}th{font-size:12.5px;color:var(--mut);font-weight:600}
+.r{text-align:right;white-space:nowrap}.s{font-size:14px}
+.q td:nth-child(2){width:27%}.q td:nth-child(3){width:26%}
+.k3 th:nth-child(2){width:18%}.k3 th:nth-child(3){width:25%}
+.k4 th:nth-child(2){width:17%}.k4 th:nth-child(3){width:21%}.k4 th:nth-child(4){width:13%}
+.join{gap:0}.join table{border-radius:0}.join table+table tr:first-child{display:none}
+ul{margin:0;padding:0;list-style:none}ul.news li{border-bottom:1px solid var(--line);font-size:15px}ul.news a{display:block;padding:10px 2px;color:var(--fg);text-decoration:none}ul.news a .muted{display:block;margin-top:2px}
+footer{margin:28px 0 8px;color:var(--mut);font-size:12.5px}
+@media(min-width:600px){
+main{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}h1{font-size:22px}
+.tabs{gap:8px;margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}.tabs button{min-height:46px}.tabs b,.tabs span{display:inline;font-size:15px}.tabs b{margin-right:5px}
+.cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.card{padding:11px 12px}.card .n{font-size:13px}.card .v{font-size:20px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+table{font-size:14px}.join table{border-radius:12px}.join table+table tr:first-child{display:table-row}
+}
 '''
 
 JS = '''
@@ -294,10 +314,11 @@ const h=location.hash.slice(1);show(h&&document.getElementById('pane-'+h)?h:docu
 
 def build_page(latest):
     datas = {k: load(k) for k in SLOTS}
-    tabs = ''.join(f'<button data-k="{k}">{E(v)}</button>' for k, v in SLOTS.items())
+    tabs = ''.join(f'<button data-k="{k}"><b>{E(v[:5])}</b><span>{E(v[6:])}</span></button>' for k, v in SLOTS.items())
     panes = ''.join(f'<section class="pane" id="pane-{k}">{render_slot(datas[k])}</section>' for k in SLOTS)
     return f'''<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
 <title>주식 대시보드</title><meta name="robots" content="noindex"><style>{CSS}</style></head>
 <body data-latest="{latest}"><main>
 <h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)</div>
