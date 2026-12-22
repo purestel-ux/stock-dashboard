@@ -1,7 +1,7 @@
 {
  "slot": "close",
  "title": "15:40 마감 정리",
- "updated": "2026-12-22 21:30",
+ "updated": "2026-12-22 21:57",
  "groups": {
   "국내 증시": [
    {
@@ -23,9 +23,9 @@
    {
     "name": "원/달러",
     "sym": "KRW=X",
-    "price": 1338.58,
-    "chg": -0.2845667717959022,
-    "time": "12-22 21:30"
+    "price": 1337.9,
+    "chg": -0.3352223131869003,
+    "time": "12-22 21:57"
    },
    {
     "name": "미국 10년물",
@@ -37,23 +37,23 @@
    {
     "name": "WTI",
     "sym": "CL=F",
-    "price": 82.99,
-    "chg": 1.2814224155589748,
-    "time": "12-22 21:20"
+    "price": 83.13,
+    "chg": 1.4522791349008024,
+    "time": "12-22 21:47"
    },
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3607.6,
-    "chg": -0.7783465745442419,
-    "time": "12-22 21:20"
+    "price": 3596.5,
+    "chg": -1.0836355070818149,
+    "time": "12-22 21:47"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 45429.97,
-    "chg": 0.9906778281946638,
-    "time": "12-22 21:30"
+    "price": 45207.13,
+    "chg": 0.49530522180210035,
+    "time": "12-22 21:57"
    }
   ]
  },
@@ -66,16 +66,22 @@
     "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBNSmtjY3h4bFNNcDZRdlNRWFYtY3FDWUM1dVBXOWJSemxyQTA2eFVhVGVPaG1JZXpXRk9Xd292Y25OU2FTbEtKWmFKZkVON21fNmNweXZPYXUwTlRU?oc=5"
    },
    {
+    "title": "[마감시황] 美 반도체 규제 우려·외인 '팔자'에…코스피, 하루 만에 5200선 붕괴",
+    "source": "신아일보",
+    "time": "12-22 16:52",
+    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5aNTZtSFFyQ01SUERnWmZDaGpSWS1wQ2J0NEZyNjJ1Z2QtMTFlTjJYM0NPN0N1YzZXRzU1SmE5TlBoaVhSZ0FTbW5sQ1BDbW93aDhJM1l5VWo4Q0diU2VJa3BDY0pndTA1SExURFV1YjA?oc=5"
+   },
+   {
     "title": "[시황발자국] 12월 22일(화) 마감시황 : 외국인 1.1조 매도에 코스피 5,173(-2.21%)! 큰 흐름과 특징주·내일 전략",
     "source": "네이버 프리미엄콘텐츠",
     "time": "12-22 15:47",
     "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPLTJaa09RczdMeEFJRU9DS1VSYjd2RXQ3NWxRcHNfOTY2TEdoYUh5bVlzQW5UTm54QlJSeUdKMDNrdHJKazFxR3ZlVW9pbTNqeEZmQTd5LXNULWtBTTNJX1h5WkJ6T19sZHBxZEJZYXJOUmNfVno5NHdESV9ELW5LZy1JMHFzZWtq?oc=5"
    },
    {
-    "title": "[마감시황] 美 반도체 규제 우려·외인 '팔자'에…코스피, 하루 만에 5200선 붕괴",
-    "source": "신아일보",
-    "time": "12-22 16:52",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5aNTZtSFFyQ01SUERnWmZDaGpSWS1wQ2J0NEZyNjJ1Z2QtMTFlTjJYM0NPN0N1YzZXRzU1SmE5TlBoaVhSZ0FTbW5sQ1BDbW93aDhJM1l5VWo4Q0diU2VJa3BDY0pndTA1SExURFV1YjA?oc=5"
+    "title": "반도체 규제 우려에 코스피 2.21%↓...하루 만에 5200선 내줘 [마감시황]",
+    "source": "매일일보",
+    "time": "12-22 15:39",
+    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE94ZEtMbGlVbWZhSkwyODZ1Uk0ta1VrMUNxZmx1bXZlbkNSX2NyVHN3N3FNVi1jOUdFcEMwb1gwck9laFROY2ZCZzBRUDU3N09iaTBsNFBfanBTYk9zRzlBYjRrMnI?oc=5"
    },
    {
     "title": "(마감시황) 코스피, 美 대중 반도체 규제 강화 우려에 2%대 하락…5,200선 반납",
@@ -88,12 +94,6 @@
     "source": "한양경제",
     "time": "12-22 16:58",
     "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1ScmxLNl9TSk43QVdOQWVVV0o2TmtVV2NHU0RPTF9pWU9GcldMaUJRMHNmTEc2ck1CM3NHSFREOVVDaGVpSmRBdThlaGx0REVmeml6eHpjOFJmY3BGa0ctQTRyV1ZFam5JM3ZfbmxySnVaUQ?oc=5"
-   },
-   {
-    "title": "[마감시황] 코스피, 美 대중 반도체 규제 우려에 2%대 하락…5170선 마감",
-    "source": "브릿지경제",
-    "time": "12-22 15:36",
-    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE55VVh3ZXZxSElmQTRxdWlkUXJlbGVlM2xLcWIxWUlnYmZxaklfS1NvWmtxXzF4M0lUbldOWDgwVVBYTDZIT1Y3MlNZcUxiV3JTRFM5UDVmbHZDQQ?oc=5"
    }
   ],
   "외국인 순매수": [
