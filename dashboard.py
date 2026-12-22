@@ -115,6 +115,17 @@ def watch_quotes(wl):
     return [{'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **q} for r, q in zip(wl, qs)]
 
 
+PERIODS = {21: '1개월', 63: '3개월', 125: '6개월'}   # 차트의 기간 버튼과 같은 거래일 수
+
+
+def halted(S):
+    """마지막 날부터 거꾸로 거래량 0이 이어진 거래일 수. 2일 이상이면 거래정지로 의심한다"""
+    n = 0
+    while n < len(S['v']) and not S['v'][-1 - n]:
+        n += 1
+    return n if n >= 2 else 0
+
+
 CHARTS = {}   # 심볼 → 차트 자료. 마감 정리 때 채워서 docs/data/charts.json 에 저장
 
 
@@ -145,6 +156,9 @@ def watch_rules(wl):
             S = series(r['심볼'])
             x = eval_rules(S)
             CHARTS[r['심볼']] = pack_chart(r['종목명'], S)
+            x['거래없음'] = CHARTS[r['심볼']]['h'] = halted(S)
+            c = S['c']
+            x['수익'] = {str(n): round((c[-1] / c[-n] - 1) * 100, 1) for n in PERIODS if len(c) >= n}
             return {'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **x}
         except Exception as e:
             return {'name': r['종목명'], 'sym': r['심볼'], 'error': str(e)[:80]}
@@ -241,6 +255,29 @@ def section_watch(d):
             f'<div><h4>하락 상위</h4><table class="q">{rows(down)}</table></div></div>{note}')
 
 
+def section_rank(d):
+    rs = [r for r in d.get('rules', []) if r.get('수익') and not r.get('거래없음')]
+    if not rs:
+        return ''
+    halt = [r for r in d['rules'] if r.get('거래없음')]
+    btn, blk = [], []
+    for n, label in PERIODS.items():
+        xs = sorted((r for r in rs if str(n) in r['수익']), key=lambda r: -r['수익'][str(n)])
+        on = ' on' if n == 63 else ''
+        up = sum(r['수익'][str(n)] > 0 for r in xs)
+
+        def tbl(ys):
+            return '<table class="q2">' + ''.join(f'<tr><td>{nm(r)} <span class="muted">{E(r["theme"])}</span></td><td class="r">{chg(r["수익"][str(n)])}</td></tr>' for r in ys) + '</table>'
+        btn.append(f'<button class="{on.strip()}" data-p="{n}">{label}</button>')
+        blk.append(f'<div class="rk{on}" data-p="{n}"><p class="muted">{len(xs)}종목 중 오른 종목 {up}개</p><div class="two"><div><h4>수익률 상위</h4>{tbl(xs[:5])}</div>'
+                   f'<div><h4>수익률 하위</h4>{tbl(xs[::-1][:5])}</div></div></div>')
+    note = ''
+    if halt:
+        note = '<div class="halt"><b>거래정지 의심</b> ' + ', '.join(f'{nm(r)} <span class="muted">{r["거래없음"]}거래일째 거래 없음 · 마지막 가격 {r["종가"]:,}원</span>' for r in halt) + '<div class="muted">순위와 신호 목록에서 뺐습니다. 공시를 확인하세요.</div></div>'
+    return (f'<h3>기간별 수익률 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>{note}'
+            f'<div class="rg rp" role="group" aria-label="순위 기간">{"".join(btn)}</div>{"".join(blk)}')
+
+
 def section_rules(d, full):
     rs = [r for r in d.get('rules', []) if 'error' not in r]
     if not rs:
@@ -249,9 +286,10 @@ def section_rules(d, full):
     def nsig(r):
         return len(r['충족신호'].split('/')) if r.get('충족신호') else 0
     rs.sort(key=lambda r: (-nsig(r), len(r.get('경고', '').split('/')) if r.get('경고') else 0))
-    above = [r for r in rs if nsig(r) >= 2 and not r['이탈20일선']]
-    below = [r for r in rs if nsig(r) >= 2 and r['이탈20일선']]
-    weak = [r for r in rs if nsig(r) < 2 and r['이탈20일선']]
+    live = [r for r in rs if not r.get('거래없음')]
+    above = [r for r in live if nsig(r) >= 2 and not r['이탈20일선']]
+    below = [r for r in live if nsig(r) >= 2 and r['이탈20일선']]
+    weak = [r for r in live if nsig(r) < 2 and r['이탈20일선']]
     date = f'<span class="muted">(기준일 {E(d.get("rules_date", ""))})</span>'
     note = ('<p class="muted">추천 목록이 아니라 상태 요약입니다. 과거 2년 검증에서 신호 개수는 이후 수익률과 거의 관계가 없었고, '
             '신호가 있어도 20일선 아래인 종목은 다소 약했습니다. "1년 고점"은 최근 1년 최고 종가 대비 등락입니다.</p>')
@@ -274,7 +312,7 @@ def section_rules(d, full):
     head = '<tr><th>종목</th><th class="r">20일선</th><th class="r">1년 고점</th><th class="r">RSI</th></tr>'
 
     def row(r):
-        return (f'<tr><td>{nm(r)}<div class="muted">{E(r["요약"])}</div></td>'
+        return (f'<tr><td>{nm(r)}<div class="muted">{"거래정지 의심" if r.get("거래없음") else E(r["요약"])}</div></td>'
                 f'<td class="r">{"아래" if r["이탈20일선"] else "위"}</td>'
                 f'<td class="r">{r["고점대비1년"]:.1f}%</td><td class="r">{r["RSI14"]}</td></tr>')
     half = (len(rs) + 1) // 2
@@ -300,7 +338,7 @@ def render_slot(d):
         return '<p class="muted">아직 이 시간대 자료가 없어요.</p>'
     full = d['slot'] == 'close'
     return (f'<p class="muted">갱신 {E(d["updated"])} (한국 시간)</p>'
-            + section_groups(d) + section_watch(d) + section_rules(d, full) + section_news(d))
+            + section_groups(d) + section_watch(d) + section_rank(d) + section_rules(d, full) + section_news(d))
 
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
@@ -334,6 +372,7 @@ button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--fg);width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}.halt{border:1px solid var(--m20);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card);font-size:15px}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 #cv{touch-action:pan-y;margin-top:6px}#cv svg{display:block;width:100%}#cv text{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}#cr{min-height:38px;margin-top:6px}
@@ -359,10 +398,10 @@ const nf=v=>v==null?'-':v.toLocaleString('ko-KR',{maximumFractionDigits:v>=1000?
 const pc=v=>`<span class="${v>0?'up':v<0?'down':'flat'}">${v>0?'▲':v<0?'▼':''}${Math.abs(v).toFixed(2)}%</span>`;
 async function openC(sym){try{if(!CH){const r=await fetch('data/charts.json');if(!r.ok)throw 0;CH=await r.json();}cur=CH[sym];}catch(e){cur=null;CH=null;}
  if(!dlg.open)dlg.showModal();draw();if(!cur)$('ct').textContent='차트 자료가 아직 없어요';}
-function draw(){document.querySelectorAll('.rg button').forEach(x=>{const o=+x.dataset.r===rng;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});
+function draw(){document.querySelectorAll('#dlg .rg button').forEach(x=>{const o=+x.dataset.r===rng;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});
  $('cv').innerHTML='';$('cr').textContent='';$('cp').innerHTML='';if(!cur)return;
  const k=cur.c.length,a=Math.max(0,k-rng),D=cur.d.slice(a),C=cur.c.slice(a),A=cur.m20.slice(a),B=cur.m60.slice(a),n=C.length;
- $('ct').textContent=cur.n;$('cp').innerHTML=nf(C[n-1])+' <span class="muted">기간 등락</span> '+pc((C[n-1]/C[0]-1)*100)+' <span class="muted">'+df(D[n-1])+' 종가</span>';
+ $('ct').textContent=cur.n;$('cp').innerHTML=nf(C[n-1])+' <span class="muted">기간 등락</span> '+pc((C[n-1]/C[0]-1)*100)+' <span class="muted">'+df(D[n-1])+' 종가</span>'+(cur.h?'<br><b>거래정지 의심</b> <span class="muted">'+cur.h+'거래일째 거래 없음</span>':'');
  const W=$('cv').clientWidth,H=Math.min(300,Math.max(170,innerHeight*.36)),all=[...C,...A,...B].filter(v=>v!=null);
  let lo=Math.min(...all),hi=Math.max(...all);const raw=(hi-lo||hi*.02)/3,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);
  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;const tk=[];for(let v=lo;v<=hi+st/2;v+=st)tk.push(v);
@@ -375,7 +414,8 @@ function draw(){document.querySelectorAll('.rg button').forEach(x=>{const o=+x.d
   const j=a+i,pv=j?cur.c[j-1]:null;$('cr').innerHTML=`<b>${df(D[i])}</b> 종가 ${nf(C[i])} ${pv?pc((C[i]/pv-1)*100):''}<br>20일선 ${nf(A[i])} · 60일선 ${nf(B[i])}`;};
  at(n-1);const mv=e=>{const b=$('cv').getBoundingClientRect();at(Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left-4)/(w-10)*(n-1)))));};$('cv').onpointermove=mv;$('cv').onpointerdown=mv;}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)openC(t.dataset.s);});
-document.querySelectorAll('.rg button').forEach(x=>x.onclick=()=>{rng=+x.dataset.r;draw();});
+document.querySelectorAll('.rp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.rp button,.rk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
+document.querySelectorAll('#dlg .rg button').forEach(x=>x.onclick=()=>{rng=+x.dataset.r;draw();});
 $('cx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
 let lw=innerWidth;addEventListener('resize',()=>{if(dlg.open&&innerWidth!==lw)draw();lw=innerWidth;});
 '''
