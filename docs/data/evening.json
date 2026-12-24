@@ -1,22 +1,22 @@
 {
  "slot": "evening",
  "title": "20:00 저녁 요약",
- "updated": "2026-12-24 19:08",
+ "updated": "2026-12-24 23:22",
  "groups": {
   "미국 선물": [
    {
     "name": "S&P 선물",
     "sym": "ES=F",
-    "price": 7456.75,
-    "chg": 0.2049318013841228,
-    "time": "12-24 18:57"
+    "price": 7463.75,
+    "chg": 0.29899885775717117,
+    "time": "12-24 23:12"
    },
    {
     "name": "나스닥 선물",
     "sym": "NQ=F",
-    "price": 28210.25,
-    "chg": 0.24073909567379204,
-    "time": "12-24 18:57"
+    "price": 28225.5,
+    "chg": 0.29492760060407797,
+    "time": "12-24 23:12"
    }
   ],
   "국내 증시": [
@@ -25,51 +25,51 @@
     "sym": "^KS11",
     "price": 5246.43,
     "chg": 0.4401325343383,
-    "time": "12-24 15:32"
+    "time": "12-24 20:05"
    },
    {
     "name": "코스닥",
     "sym": "^KQ11",
     "price": 737.23,
     "chg": -0.44563071939274224,
-    "time": "12-24 15:32"
+    "time": "12-24 20:05"
    }
   ],
   "환율·금리·원자재": [
    {
     "name": "원/달러",
     "sym": "KRW=X",
-    "price": 1334.88,
-    "chg": -0.10850284752788042,
-    "time": "12-24 19:08"
+    "price": 1333.57,
+    "chg": -0.20653252904963004,
+    "time": "12-24 23:22"
    },
    {
     "name": "미국 10년물",
     "sym": "^TNX",
     "price": 5.028,
     "chg": 2.4278105525965543e-06,
-    "time": "12-24 04:59"
+    "time": "12-24 23:07"
    },
    {
     "name": "WTI",
     "sym": "CL=F",
-    "price": 80.76,
-    "chg": -0.6519878331384121,
-    "time": "12-24 18:58"
+    "price": 80.4,
+    "chg": -1.0948467283844465,
+    "time": "12-24 23:12"
    },
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3669.6,
-    "chg": 1.409382108202073,
-    "time": "12-24 18:58"
+    "price": 3655.1,
+    "chg": 1.0086746630939114,
+    "time": "12-24 23:12"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 48185.33,
-    "chg": 2.5246287532864287,
-    "time": "12-24 19:07"
+    "price": 48410.72,
+    "chg": 3.004194340462085,
+    "time": "12-24 23:22"
    }
   ]
  },
@@ -82,16 +82,16 @@
     "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5hcC1CVVFTblROaW8zWDV3Y1l0Smhza2s0V2tnaTBoMS1VNnZBR2hhSFJaaTdOcnFqS2ZXRnliN2pNVWQ3LTYtUEZjdHltZ0lhd3lDQQ?oc=5"
    },
    {
-    "title": "美·유럽·홍콩증시, 크리스마스이브 맞아 조기 폐장·휴장",
-    "source": "연합인포맥스",
-    "time": "12-24 09:51",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFA2Q2pKRjdXb2tJQ1JqVC1UZElKMU1nZGhEUzYxQ2hST3V1eVRtQXJmYUgyMkV4TXJpbFZSdDZ0YkhlalBkM0kxdlFrR1ZyM09aWWhlRUxlMTYxR2l2S245RFdXWkV2RTRCMjVtU0k2MVDSAXRBVV95cUxOMjVvN3I2Y1hSNFQzaktCNmhncWZhVm5uWkE2T3pmTGdqYk5Da1B5cHZxTlZKQ1RTaVUzM3Njdm9tUkExeHRMZVc2LVJ5YmtvcUNqWmJiUjJqLW9JVFNMUDB4bnotcXlhNHFUS3FNVVMtN2pQYw?oc=5"
-   },
-   {
     "title": "中 증시 2027년 휴장 일정 발표, 설 열흘간 '긴 겨울잠'",
     "source": "뉴스핌",
     "time": "12-24 08:04",
     "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE84eThOM3liTzhRam5uTnlCU19MVVBERkZsdV8zMTl4WF9QcDhtV0p0NzdhZ1FNUXJSSjhNcmNNbmg3bnpOOWJrOEplYmppZld6bVVFYnp4d2V4MnNN?oc=5"
+   },
+   {
+    "title": "美·유럽·홍콩증시, 크리스마스이브 맞아 조기 폐장·휴장",
+    "source": "연합인포맥스",
+    "time": "12-24 09:51",
+    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFA2Q2pKRjdXb2tJQ1JqVC1UZElKMU1nZGhEUzYxQ2hST3V1eVRtQXJmYUgyMkV4TXJpbFZSdDZ0YkhlalBkM0kxdlFrR1ZyM09aWWhlRUxlMTYxR2l2S245RFdXWkV2RTRCMjVtU0k2MVDSAXRBVV95cUxOMjVvN3I2Y1hSNFQzaktCNmhncWZhVm5uWkE2T3pmTGdqYk5Da1B5cHZxTlZKQ1RTaVUzM3Njdm9tUkExeHRMZVc2LVJ5YmtvcUNqWmJiUjJqLW9JVFNMUDB4bnotcXlhNHFUS3FNVVMtN2pQYw?oc=5"
    },
    {
     "title": "주식시장 연말 폐장일은 언제…해외주식 투자자는 무엇을 확인해야 하나",
@@ -100,19 +100,25 @@
     "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE0yT2NfeklUdGZuLVpPcjl6Nkd5YXBxYmxVakU2VnA5SklWTFZxbmRaeXBoQXlCekNxaUtfalp6Ujc5clpjeFVUdlJNUEU1OV9pZ09OeExGLUVxNWhiWmNVMER2Nnh1SUVJZU9RekxVWQ?oc=5"
    },
    {
-    "title": "[1224주요일정] 제논 신규 상장 등",
-    "source": "인포스탁데일리",
-    "time": "12-24 06:00",
-    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9uMklhWWt5TmxsbWNBQkNHQnREOXdienpkMGJjaDJXdzkyQUJWSG5SWXhacWhxZ2I0NVlUYkhIRkRNSVdJM0cyRDFiRjRjWW9oZlVhQ3hOM0pJODBlOXBYa2dYYkFQakhFVVR0bnR3blJaVWw5YXc?oc=5"
-   },
-   {
     "title": "크리스마스 '미국 주식' 휴장 시간은? (조기폐장 정보 정리)",
     "source": "위키트리",
     "time": "12-24 18:30",
     "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFByNTZyaTdmTjR0a1NkM3NHa0lqS2UxZk5BeE40ZkZncnhHanVTeGVidWdpYnM4UnhxbUlMblpUWTlGVGVfRUxJT0lpaUJxZk1tQktYdWJB?oc=5"
+   },
+   {
+    "title": "[1224주요일정] 제논 신규 상장 등",
+    "source": "인포스탁데일리",
+    "time": "12-24 06:00",
+    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9uMklhWWt5TmxsbWNBQkNHQnREOXdienpkMGJjaDJXdzkyQUJWSG5SWXhacWhxZ2I0NVlUYkhIRkRNSVdJM0cyRDFiRjRjWW9oZlVhQ3hOM0pJODBlOXBYa2dYYkFQakhFVVR0bnR3blJaVWw5YXc?oc=5"
    }
   ],
   "반도체 전망": [
+   {
+    "title": "잘나가던 AI 시장에 무슨 일이…내년 성장 전망 '뚝', 반도체 공급난에 발목",
+    "source": "아시아경제",
+    "time": "12-24 19:09",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBCZlY0RlBpbUU5NlhTLXZqa1k5LXFtUk4xM3N3V09wMHlsUmh4ZkVwclZEMlhtSGR4MkM4WlBaaFpHTjlhcXpVdHNjbUYzbHZEQjhScXRnbEFNNXNrcTY3QQ?oc=5"
+   },
    {
     "title": "한투證, 대표 애널리스트 5인 총출동…코스피부터 반도체·방산까지 ‘2027 증시 대전망’",
     "source": "매일일보",
@@ -126,28 +132,22 @@
     "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFA3YUNCTDlBRXlFX3ZqM09Fc1hYd2VqOGlmTWhjUVBVTG9RQlFUTjZNRzI3T2RzSWtHNkhFVy0xM1RPbHQtVmxCalFOWDB4TlFhR3g1UkRYQdIBU0FVX3lxTE4yLVNMak5nMGRnRUFpbFNmNDFMT0pCUGlvQzZGM3ZsUFh5MnE0SWlvMDRaOUtDR2tFOTVQVllSY1BPWHltdWRhaVl6cTFGX3BRaURn?oc=5"
    },
    {
-    "title": "내년 코스피부터 반도체·방산까지…한투증권, ‘2027 증시 대전망’ 공개",
-    "source": "메트로신문",
-    "time": "12-24 12:39",
-    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBVTF9ZWVllY0kwT0k5QVJaVTFycnhabERfSW1QcUtUWFFfRnJoT243RVEzXzRqcTdZdlY4NkVOTzM2aU1YdmVXYUMwZWFpbG9FcUI1RUdOZklZUFJjS21ybA?oc=5"
-   },
-   {
     "title": "[AI MY 증시전망] 코스피, 반도체 수출 규제 완화 기대에 강세 전망",
     "source": "뉴스핌",
     "time": "12-24 08:17",
     "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5NMnB0ZWgzTTdZTGdwem5NcHV2NXEzTk1HTnBXWEJjLVNyMjJPY1Zyc0pTTE9lNk9scWZkd1JDQnVldXJybXZCRURVeFJNak5GNU1QdW5wX01IaFlE?oc=5"
    },
    {
-    "title": "한국투자증권, 내년 증시 전망 제시…반도체·방산 투자전략 공개",
-    "source": "일요경제",
-    "time": "12-24 14:31",
-    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBWUjk0X05PYXhfOE5Hb3JoMGl2dkdVQVlwMXZNRTNVR05mNzBxY0d3SmQ0RHByeWlCVW9IenJqQThrYW5JMVF4SmJPb2p2TWptVVNwNkdTTm1FMklxaGdaUk1TZFdBd0hCeVFQYWFn?oc=5"
+    "title": "내년 코스피부터 반도체·방산까지…한투증권, ‘2027 증시 대전망’ 공개",
+    "source": "메트로신문",
+    "time": "12-24 12:39",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBVTF9ZWVllY0kwT0k5QVJaVTFycnhabERfSW1QcUtUWFFfRnJoT243RVEzXzRqcTdZdlY4NkVOTzM2aU1YdmVXYUMwZWFpbG9FcUI1RUdOZklZUFJjS21ybA?oc=5"
    },
    {
-    "title": "[굿모닝 증시]美 반도체 반등…韓 증시 상승 출발 전망",
-    "source": "아시아경제",
-    "time": "12-24 08:15",
-    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5PeWswQm9yUXJRY1NUb3F3NlNQVHJveUNVZWZsMnVRUmptSFFlem15ZzR5WkNRRzJtUEJ3QVc0ODZyQ1BOTUtIVUdlWDlJWWJKcUlxaG14QzU0elIweEQyUA?oc=5"
+    "title": "스페이스X, 내년 엔비디아 AI 반도체 333조원어치 구매 전망",
+    "source": "AMEET MEDIA",
+    "time": "12-24 20:35",
+    "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9nVVVhNDc2ZnY1WXFCMnZLSXBpY0NzYk50ZnhfUXhHU3Z3ZVpuUWF1THI4aFF3N1lWQ29BbGNVWXE0UU9OVGMwN0xFS2Q1SGh6MGlPVDlvXzNubnR0SXk4QW5odHl3akRUd1hqLW9BYmpBVDhnTzBZ?oc=5"
    }
   ]
  },
