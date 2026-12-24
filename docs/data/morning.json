@@ -1,212 +1,212 @@
 {
  "slot": "morning",
  "title": "07:30 장전 브리핑",
- "updated": "2026-12-24 02:52",
+ "updated": "2026-12-25 02:40",
  "groups": {
   "해외 증시": [
    {
     "name": "S&P 500",
     "sym": "^GSPC",
-    "price": 7349.05,
-    "chg": 2.657656494875482e-06,
-    "time": "12-24 02:52"
+    "price": 7426.64,
+    "chg": -1.8409233137894887e-06,
+    "time": "12-25 02:40"
    },
    {
     "name": "나스닥",
     "sym": "^IXIC",
-    "price": 24910.49,
-    "chg": -9.408686718614945e-07,
-    "time": "12-24 02:52"
+    "price": 25174.18,
+    "chg": 1.2413512662234893e-06,
+    "time": "12-25 02:40"
    },
    {
     "name": "다우",
     "sym": "^DJI",
-    "price": 49944.88,
-    "chg": 2.1899142055303855e-06,
-    "time": "12-24 02:52"
+    "price": 50511.67,
+    "chg": -3.7120133522527965e-06,
+    "time": "12-25 02:40"
    },
    {
     "name": "필라델피아 반도체",
     "sym": "^SOX",
-    "price": 9681.979,
-    "chg": -5.08354206507633e-06,
-    "time": "12-24 02:52"
+    "price": 9788.49,
+    "chg": -2.394393772142678e-06,
+    "time": "12-25 02:40"
    },
    {
     "name": "VIX",
     "sym": "^VIX",
-    "price": 16.23,
-    "chg": 2.8204786506336177e-06,
-    "time": "12-24 02:37"
+    "price": 14.94,
+    "chg": 2.808679444576967e-06,
+    "time": "12-25 02:25"
    }
   ],
   "환율·금리·원자재": [
    {
     "name": "원/달러",
     "sym": "KRW=X",
-    "price": 1337.18,
-    "chg": -4.016731869338486e-06,
-    "time": "12-24 02:52"
+    "price": 1333.28,
+    "chg": -2.1973534769514913e-06,
+    "time": "12-25 02:40"
    },
    {
     "name": "미국 10년물",
     "sym": "^TNX",
-    "price": 5.024,
-    "chg": -3.3408971700232826e-06,
-    "time": "12-24 02:37"
+    "price": 5.032,
+    "chg": 0.07955692457095598,
+    "time": "12-25 02:25"
    },
    {
     "name": "WTI",
     "sym": "CL=F",
-    "price": 81.3,
-    "chg": -3.753699506781061e-06,
-    "time": "12-24 02:42"
+    "price": 81.18,
+    "chg": -3.759248246026914e-07,
+    "time": "12-25 02:30"
    },
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3621.6,
-    "chg": -2.696494572074215e-06,
-    "time": "12-24 02:42"
+    "price": 3646.0,
+    "chg": 0.0,
+    "time": "12-25 02:30"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 47013.98,
-    "chg": -9.970438363815504e-07,
-    "time": "12-24 02:52"
+    "price": 49795.66,
+    "chg": -3.137823556542685e-07,
+    "time": "12-25 02:40"
    }
   ],
   "국내 증시": [
    {
     "name": "코스피",
     "sym": "^KS11",
-    "price": 5223.44,
-    "chg": 1.4165673841646464,
-    "time": "12-23 20:05"
+    "price": 5246.43,
+    "chg": 1.4114450922044997,
+    "time": "12-24 20:05"
    },
    {
     "name": "코스닥",
     "sym": "^KQ11",
-    "price": 740.53,
-    "chg": -0.8555110395171872,
-    "time": "12-23 20:05"
+    "price": 737.23,
+    "chg": -0.9458958908063808,
+    "time": "12-24 20:05"
    }
   ]
  },
  "news": {
   "미국 증시 마감": [
    {
-    "title": "미국증시 마감 1시간 前...나스닥 & 반도체주 '급락', 4대지수 '하락'",
-    "source": "초이스경제",
-    "time": "12-23 05:35",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBvTzQ4MTVtRDdiNkRob25fcTNEaG4tOS0wM25fdEFtNUczMlFUM24zc0duc1h2M0dXSk9vcjRYaGdJbHpGVzNlbUVfY1V4d1FaUTFkNTJCT2F4VDJISzl4cFcxLW9VblBLbEFvalhqY27SAXNBVV95cUxOcTF0M2MwYjM2aGh4b1A1MjZFMEo5RUNfUW5ZNXgtVjZZOG5adjBVVmZqQ1NVZDVQVENtdVpUY2x1Z1E3ZktuRnRLTTlTS1pVbEtuSHlKYkY2WUNqMW1kcHd6cE5jdG1ReG9sTUhFMHpMYURR?oc=5"
-   },
-   {
-    "title": "뉴욕증시, 반도체통제법·엔비디아 강등에 하락…나스닥 1.1%↓(종합)",
-    "source": "연합뉴스",
-    "time": "12-23 07:10",
-    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBoZ2pwVTh5MHVVZGF1dVJpWUtWd09XcFYxV1Z0WkVLN0J6cExqdkJzVW1ra1VQSFV3YTVtdkxuOTVGZjhVc0dFSXAzZlNEUkRqSVp3TDlIWVlUa2vSAWBBVV95cUxQMGdvY09IVkFKdkhMMlZQTlktNFpyVHc3M0ZVbTY2alB6YXpwc1d5aDNIcWFaRkRZQUJNaTRBMFVMa2tCNHBwbHhuRHhONldKUzVzR0x3cXl1TVJweHJKcl8?oc=5"
-   },
-   {
-    "title": "[도쿄증시-마감] 美 반도체 규제 여파에 하락…닛케이 61,000선 하회",
+    "title": "[중국증시-마감] 美·中 무역 휴전 연장에 반등",
     "source": "연합인포맥스",
-    "time": "12-23 15:50",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1QbDU1bVdPMURSeTBRX1JOSjllekF2b1kxZ09nN0ZQWlhJa1lsMkNCZzR5TUJtT2U5anRKNFBGWGRVOHZTbUZRMmlRS1JiYjVGejZpQlgtR3hNMmdEMTVJWFJLa2pteGdUSExnSXNNWWnSAXRBVV95cUxPamR5aXAtSDJMSi1kZGZhVkRBYmFQMkxaU0dfaXd6YkNuM3VSdUkybWNSeUN4Vnd1Y00tZ3M4MGEwVTVVQ0lDWDVvZWtrWlBNRFRBcVcxVFFxX0pmbzVvLXFTN0NsclpJN0VmaGdEZURCTHp4OA?oc=5"
+    "time": "12-24 18:09",
+    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9jRHVTd2VoS3l4bk41MHl2Z1pEZDN2eDBsb0VVYWZOSHI0REZjeWxncHVDTUc2dmE2dFVWZzV6dTRYZW4xWnd5OUdwWUpERDRhdE1GRFVPUmJiVG1zWTZZZEVNWGVHcFVWOFNnSFFrR3k?oc=5"
    },
    {
-    "title": "[1223마감체크] 美 반도체주 급락에도 반발 매수세 유입되며 상승... 5220선 회복",
+    "title": "크리스마스 '미국 주식' 휴장 시간은? (조기폐장 정보 정리)",
+    "source": "위키트리",
+    "time": "12-24 18:30",
+    "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFByNTZyaTdmTjR0a1NkM3NHa0lqS2UxZk5BeE40ZkZncnhHanVTeGVidWdpYnM4UnhxbUlMblpUWTlGVGVfRUxJT0lpaUJxZk1tQktYdWJB?oc=5"
+   },
+   {
+    "title": "뉴욕증시, 기술주 강세에 반등…엔비디아 4%↑·앤트로픽 11%↑(종합)",
+    "source": "연합뉴스",
+    "time": "12-24 07:25",
+    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE40N2thQ0k3T1FlMWNHMVZHbFlVMHB1T0ZvaFJYdW1RTnlkbUtwR1Nzb3lzVGF0YTBOWUFHTG1MZ1E3dTE0Ui15NFo4U3JUM2FrcFpmYnQ5d3J2SjjSAWBBVV95cUxNMHo1V2xYWHY3Y2w2czJMaEVPRDEzR2VrNE5MalFZRnJ5NkhzMUt0OWIzc0tSOXpsd0g3Vkh3Y29BNGtFU25rbmpzcXpZZzhEWGkwRjZyMnliOUo0Tzd2NHc?oc=5"
+   },
+   {
+    "title": "🇺🇸 미국 증시 마감 | 반도체 반등, 희토류 관련주 강세2026년 12월 24일 목요일",
+    "source": "네이버 프리미엄콘텐츠",
+    "time": "12-24 07:35",
+    "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9VZi1DYjcwR2RhZi1OcTZhUjJLWWw2d1NxNE56X0x4V1NsMHo5MEFSQ1JGSzhxVzlRR2ppb00zSWhGWTJIbFpkQVdNNFNzX1p3MF85QUN4VmV5X01HSU1iVmtocHhwNzd2UWwxVXd3aUVVcW9Wcjd5OGJrNE8?oc=5"
+   },
+   {
+    "title": "[1224개장체크] 美 증시, 반도체 규제 제동 및 거부권 행사 시사에 상승",
     "source": "인포스탁데일리",
-    "time": "12-23 17:17",
-    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBvTUxoTDJkbjg5cVhuMVlHbzZMOWRMV19Za00xbWpDOGJwbEtkd3cxbHExc09wVWVFTklyQ01tOElPNmhNeU1DRm9OYjFKamJwNnpuODJHWTN3ZGVzczBUTmRkSEZzY0hMbXY4Tm5oWHYwZVJ3UlE?oc=5"
+    "time": "12-24 07:53",
+    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1VOHhDSG5SUW15RlN4S1JZZ1pwWmt1bmxOLXRqQzVMYVhpSlhoWXlzamRoRGJUTFNRTTlqOVh4T1ctcHYxRUpyQWc0OUZZTnpadHZicFdHMEdpUWFmUnpNZlZxVm9RZ0RETU83YXozTGp6REtaX1E?oc=5"
    },
    {
-    "title": "미 반도체 수출규제에 뉴욕증시 하락…나흘 상승세 마감",
-    "source": "전남일보|진일보",
-    "time": "12-23 08:08",
-    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBCS1ZrSk5obU1fcEI5Znd4ZE53MzFNVFM4cDRiU1U0TWY0ejE4VWxjcS01TlVlSXdNUUE5QlQ2STN5N3YzVmFwZ0xQTURwenBVU0pieEw2THNHUjdQNzFaV2pJMlBrd2ZhbjZPdnhIbw?oc=5"
-   },
-   {
-    "title": "뉴욕증시, 美 반도체 수출 규제에 일제히 하락 마감",
-    "source": "Chosunbiz",
-    "time": "12-23 09:05",
-    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOUTBoaFRJQmM5YVZYaWVWeC1iU3RLRzg0MTNCSlhfMU9hUkFUYW1PbElwM1c3T09kVGpFSDNPYjh3bkJjbXNoN05DYkt0SjhCeTJQQWV2SmJ1SjdtWWFSb2NNQWpGeUFOYmR4WmFTTEczRS1vZXpKek8yWDZnNmIwMktRM3g3Y3BBNVNjOE1YLXMyM0pFWjFDMGhRTEttZ9IBsgFBVV95cUxNYUhNNkRJZF9jQklHcUtnS1BpUHlnUGtZS3FuUTN2aXR5dndDV1dZN2NMQzl1OGxNRjVzMHhQV0w0bDkyVDNoQzlHWVVVRmZtbFdheGN3Ym5NYklMbGJGcW5sMjUzb01XS0VEeHBYcFRZRFZCQWdNUmNiUzB0bEZ4MUFWRmx5ZFFETkxDV0dvUm94bkpyQUhWdWZsaFcyM0JpajAyaUFvblRseFkxZlFmclBn?oc=5"
+    "title": "주식시장 연말 폐장일은 언제…해외주식 투자자는 무엇을 확인해야 하나",
+    "source": "강릉뉴스",
+    "time": "12-24 12:33",
+    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE0yT2NfeklUdGZuLVpPcjl6Nkd5YXBxYmxVakU2VnA5SklWTFZxbmRaeXBoQXlCekNxaUtfalp6Ujc5clpjeFVUdlJNUEU1OV9pZ09OeExGLUVxNWhiWmNVMER2Nnh1SUVJZU9RekxVWQ?oc=5"
    }
   ],
   "반도체 주가": [
    {
-    "title": "[마켓톡스]트럼프 \"대중 수출 제한, 반도체 주가 끌어내릴 것\"…거부권 행사 여부 주목",
-    "source": "이데일리",
-    "time": "12-23 20:25",
-    "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNZGNiOFJiSUl2VFFYWUhPU0VJZDJkekllWldxM2Z3b3BNX1ZDbzNlR2NaZThDUjFic1RpNnFIWWNQamY3WnI0Z3hRYlg5STZzRGJaWkpRcGZyMFJxaTdsRmIzMDRiR1lNRVFybGVDWFRFaVNlRDVyNDEtNkVoNlAzZQ?oc=5"
+    "title": "반도체주가 채워준 곳간으로 삼전닉스 샀다...'연말 큰손' 기관 뭘 샀나보니",
+    "source": "한국경제",
+    "time": "12-24 16:31",
+    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFAwcHFOQkVES3NaUEd3N05Bc0UwOWwwR1ZoYVllUzFNMDhpU2VhaVZLUGdHaDBMVllocVB6cmR5SEswX0JaRVNDbEw4VVpvZzB4MjVITW1IZGlwZw?oc=5"
    },
    {
-    "title": "美 반도체 수출통제 강화… 中은 보복 경고, EU·日도 반발",
-    "source": "조선일보",
-    "time": "12-24 00:31",
-    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOTGllVlBYblRHNnJKY21TUmhGQ3MxZ3ZlZENBU09tZjJ2VjFLQTdNQkdwSkVlS0EweFhHaEJtMmVpNEZ0MXB6Z2M5YmNoUmVYOXpCWE9NS2VpRWNKeUJ6QTYwSXNaRVBWU3pwWURXOU9sckdUV1V6VFJDa2ltYzBCcVM2QQ?oc=5"
+    "title": "[2026 투자 결산] 미국주식·AI 반도체·금리·주가, 투자자가 반드시 알아야 할 12가지 Q&A",
+    "source": "네이버 프리미엄콘텐츠",
+    "time": "12-24 17:46",
+    "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQNGw3Ujg4Sl9pY1VoSTRSNDZ5dzdsdWVnRGRHdks4Z3BrLUZsekRtZU9SemNlOGlKcXUyaUp2Ml9EY0swNXlRd1pVaWRwQ2tpUzZTQXdaVXozcHFtWDdPM2xoX0x0NC1hNnJnTC11UW1lQUxMeDVvNFM3eGQ0c0l1Z0NCa0dTSXhDZFUydE93Y1U5QQ?oc=5"
    },
    {
-    "title": "미래대응기금 투입에 반도체 악재도 버텨내",
-    "source": "매일경제 마켓",
-    "time": "12-23 17:55",
-    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE95RU9zckExZlNIV0xEVmVNdUt1WHkwNjZ5Vm9Ha21ONUJBVE5XMVlvN1E2U05IX2xTQ2U5TEtpdjZJbGtTMW1WSmQ3NFdiN3l5UFE?oc=5"
+    "title": "연준 금리 인상 전망이 유지되면서 반도체주가 월가 상승 주도",
+    "source": "TradingView",
+    "time": "12-24 06:31",
+    "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTFAzc3JOd18xdVpKS3RLM2lCdEJKTHkxc0RYQlZLQWRidURLYjZReTRaSzNxSGZxbk9tSlp6MVU0d285ZnZOREpYUEdReUtESjhyNUZRVVpycnIydDZBTXhPLVVHV3RoR1VsZHhTMWRmMmZHUWxsc0dF?oc=5"
    },
    {
-    "title": "[도쿄증시-마감] 美 반도체 규제 여파에 하락…닛케이 61,000선 하회",
-    "source": "연합인포맥스",
-    "time": "12-23 15:50",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1QbDU1bVdPMURSeTBRX1JOSjllekF2b1kxZ09nN0ZQWlhJa1lsMkNCZzR5TUJtT2U5anRKNFBGWGRVOHZTbUZRMmlRS1JiYjVGejZpQlgtR3hNMmdEMTVJWFJLa2pteGdUSExnSXNNWWnSAXRBVV95cUxPamR5aXAtSDJMSi1kZGZhVkRBYmFQMkxaU0dfaXd6YkNuM3VSdUkybWNSeUN4Vnd1Y00tZ3M4MGEwVTVVQ0lDWDVvZWtrWlBNRFRBcVcxVFFxX0pmbzVvLXFTN0NsclpJN0VmaGdEZURCTHp4OA?oc=5"
+    "title": "[뉴욕 증시] 트럼프 반도체 규제 제동에 반도체주 반등...3대 지수 동반 상승",
+    "source": "한양경제",
+    "time": "12-24 10:06",
+    "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5pUEhNdTh0RlN3UVI1TWVQOElmZUJtWXVXX2c1bHNZVmVLYTRZWGpQc0NhSlJ3VzdkR2ZZNThJa05kSnJyYWhjSWRPQURKanZ3eG56LUZNbnhRRmRURUsxTXJER29PR213ei1zQ1JVNE1MQQ?oc=5"
    },
    {
-    "title": "삼성전자·SK하이닉스 주가 부진의 역설…\"막대한 이익, 주주환원·투자로 풀어야\"",
-    "source": "뉴시스",
-    "time": "12-24 00:00",
-    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1XNmVHUEtKTlZTejlGZVJlM2t3RVB0RUh6VTI0S3F2eExBQkNSLU5xTm5iUjJkbzE3SXBvWVRMdmllaGZzUHpqMml0T0RBaGxGYk9wY1ZxUEJvcTZLNlBhT9IBeEFVX3lxTFBGVXJEc0I1MmY5ZXlmblpWNWVubngxYmVSS3JQS1R4akptdDFnWjdCNFhSMndJTS01LWpVSnBqc0JVOE9UM19PR0VBbG5EQTQzeDNQU1YyQ0Q5NlhWVVZVMU5PY1dFOUlVa1JHS3BIeTZDN0sxTHZnTg?oc=5"
+    "title": "트럼프, 대중 반도체 수출통제법 제동…“반도체 주가 크게 떨어질 것”",
+    "source": "뉴스로드",
+    "time": "12-24 08:44",
+    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFB2dV9JYktaS2RiY0xEOVM4UG53VG4zaTV6NlZyS016dno2MHRLR3Nod0Z3WWF3enhiNmpQR0dUYlYyVmEzQ2lUcTFPZzNKMTdGaGtQTlRaamFSUUsyYldEM2dFbFNLcXdtd0F30gFvQVVfeXFMT180Sm9OTW92TUhjbkNtSHZRdGpUazdjUlpxdzB0eWVhb0laWkN2WU04RGUxc0tXT2RGelNGbTBUR2Z0Sjl0VWt2c1V3MGlmWUFEcXNlblR6bEJVemRDX2hoekk2cTI4SkRYY18ycUpZ?oc=5"
    },
    {
-    "title": "[亞증시-종합] 美 반도체 규제 우려에 혼조…臺 급락·港 상승",
-    "source": "KB Think",
-    "time": "12-23 17:21",
-    "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFB6Q0xsV2FmRHpCLUhUUy1hamJIRVBRcUtZQlhDXzYtU3NvM2FtLW5pbWtFNlh5ZUVaQmlBRDlHWkJ6WWp1cGk5NlB6ek1xVEtlX0RjT1pPRWhmbHpiRXVGVG9XOURiYWZuNm5lTnVUUEhwUQ?oc=5"
+    "title": "[심층분석] ‘반도체 수출통제법’으로 반도체 주가 폭락할까",
+    "source": "수도시민경제",
+    "time": "12-24 10:02",
+    "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9kaExyV0loWTBsd29oQ3JYZlE1dGlFM0tVeXpzR3MwUGotbTVzeHhDelp0dHhBZXo5aUdkYURpajFPOUQ0dWloQ0hyVGRrR0pFTF93?oc=5"
    }
   ],
   "코스피 전망": [
    {
-    "title": "\"내년 '만스피' 간다\" 반전 전망에…\"숫자 장사\" 개미들 분통 [분석+]",
-    "source": "한국경제",
-    "time": "12-23 22:00",
-    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE44eHV1U0RQRE1VTG84X05FbVZZUUU0N09UcEk0Z1hiY0xWdzU2bW1zc0YtWk1SNWZONmRrQ1B1X2I4dG1XVHgtTnNfNUxYTEN1NGtLNk1PYzBMZw?oc=5"
+    "title": "내년 코스피 장밋빛? 증권사, 최고 9000 전망",
+    "source": "국제신문",
+    "time": "12-24 18:59",
+    "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNSXM4QXJ2TzJaZDk1Y0FCNWI5TWZOX2JNV2JqUWxFTWo4bldEa2RKTFVnR20wTy1VWjR2dnJyNWV2S05JVDFua2FxZlN4MTMzTEoydVREd3FMeWd2T2dxRjlMSGJJYmF5R1E0M1pQSTNnSGl6c3NtdUxNV05yZUp1b2pMN3NrWXFXOXNaNmFB?oc=5"
    },
    {
-    "title": "“드디어 코스피 9000 가나요”...내년 증시 전망 보니",
+    "title": "“내년 코스피 8300 갈까”…한국투자증권, 26~27일 증시 전망 특집 방송",
+    "source": "디지털데일리",
+    "time": "12-24 16:56",
+    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9HWHBQbjNxRmg5OElzWUoyaGRzTVJZeWtad0dlODU5d0FNalhjcnJmVGZnRGJjSzU4TmlidWo5OWxFTHUzdi0xWUlXaEFYeEo3OGJwVlZjQnUtMTYtLWJZc2IxWUU?oc=5"
+   },
+   {
+    "title": "한투證, 대표 애널리스트 5인 총출동…코스피부터 반도체·방산까지 ‘2027 증시 대전망’",
+    "source": "매일일보",
+    "time": "12-24 14:11",
+    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5EZTItVkQ5SFdtMTBGcHRGd1p0TEJucUhrcEY5V2FKTy03ZnpGNzdTaGI3eWplSGpKc205amFQVndwUmZ4c3RuSE1oN1A2Z3RFZDQzaGQ2QllOcms5SXp4SXl5Wlo?oc=5"
+   },
+   {
+    "title": "내년 삼전닉스 260조 주주환원 전망 … 코스피 수급 판이 바뀐다",
     "source": "매일경제",
-    "time": "12-23 10:58",
-    "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9rQzAtQjBUZVZScFd1SXNHU1RUSzR3MGxWcWhGWUEwUExJVWhvQ2V2QzRJeF9PN0U3bHhHVXJTUVB1R0NDaUtVVXNUczhwaTM5NGNDNA?oc=5"
+    "time": "12-24 04:50",
+    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5kQ1pHSllVZjdOdkdOMlp5eHJhT0d4SlM4ZzNmX1pxNkxYX0ZiRzdNWFpOQ2NrT1huYkl6ZDM4VTdSclc4aC1KbzVlUzRDNE8xZUE?oc=5"
    },
    {
-    "title": "내년 증시 전망은…증권사들, 코스피 상단 '7,500∼9,000' 제시",
-    "source": "연합뉴스",
-    "time": "12-23 06:00",
-    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1NeGpKT2o4WThwVGJXSDdObEdkWVFNcEpJSmVtNnZ0ZzVnbS1qT0lFVXpXWkRUSWJWLUN1REJwcUI3cUtJemVveDNsZjlRcDVzdmdNSDdOVlNMQ0k?oc=5"
+    "title": "[AI MY 증시전망] 코스피, 반도체 수출 규제 완화 기대에 강세 전망",
+    "source": "뉴스핌",
+    "time": "12-24 08:17",
+    "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5NMnB0ZWgzTTdZTGdwem5NcHV2NXEzTk1HTnBXWEJjLVNyMjJPY1Zyc0pTTE9lNk9scWZkd1JDQnVldXJybXZCRURVeFJNak5GNU1QdW5wX01IaFlE?oc=5"
    },
    {
-    "title": "상·하단 격차 무려 4700P… 내년 코스피 전망 ‘무슨 의미’",
-    "source": "문화일보",
-    "time": "12-23 11:43",
-    "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5LdDBHRXRlaExmVS1VRkVKcmVCdGZXQThTVmVJbEJDR0ZudWtmT0kwVUdEeXlFY1c5SVl4aWx2d2VtNXh1OHJ5aTV6WFVva0JO?oc=5"
-   },
-   {
-    "title": "내년 코스피 최대 '9000' 간다...주요 증권사 전망 발표",
-    "source": "이코노미스트",
-    "time": "12-23 12:25",
-    "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9hcTVhYXVDOUVubl9CeEh6cHJESUU2eGdaTDJNZmdONlNBd1R6MTQ3aVd4aDJSRmNxNm9RRjF3cWYyclllaS1ub1RmVm9IYXZNWTZtX0s3RmRfdTlYRDZFX2t3?oc=5"
-   },
-   {
-    "title": "증권사들, 내년 증시 코스피 상단 '7500∼9000' 전망",
-    "source": "금융소비자뉴스",
-    "time": "12-23 13:56",
-    "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1YMllWZkRFc0FsOHRkQm1jemlkVjhHY3hLTllYSHJhT3V3d2hQQ3ZMMFBVVGViOGwzS1FBNXhkVmMtTTE5c3RnRXBaZV9tZVRCbXZSWnFNX2d5d2xaaDJZRzIyMGt6WWtNa3c?oc=5"
+    "title": "내년 코스피부터 반도체·방산까지…한투증권, ‘2027 증시 대전망’ 공개",
+    "source": "메트로신문",
+    "time": "12-24 12:39",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBVTF9ZWVllY0kwT0k5QVJaVTFycnhabERfSW1QcUtUWFFfRnJoT243RVEzXzRqcTdZdlY4NkVOTzM2aU1YdmVXYUMwZWFpbG9FcUI1RUdOZklZUFJjS21ybA?oc=5"
    }
   ]
  },
