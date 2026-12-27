@@ -7,7 +7,7 @@ GitHub Actions 가 정해진 시간에 실행하고, GitHub Pages 가 docs 폴�
             python dashboard.py --slot close (시간대 지정: morning / midday / close / evening)
 필요한 것:  파이썬 3.9 이상. 추가 설치 없음.
 """
-import csv, html, json, os, re, sys, time, datetime as dt
+import bisect, csv, html, json, os, re, statistics, sys, time, datetime as dt
 import urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
@@ -197,6 +197,81 @@ def market_state(K, stocks):
     return {**days[-1], '공포': fear[-1], '최근공포일수': sum(fear[-FEAR_DAYS:])}
 
 
+# 지수와 비교: 마감 정리 때만 계산한다
+COMPARE = [('코스피', '^KS11'), ('코스닥', '^KQ11'), ('S&P 500', '^GSPC'), ('나스닥', '^IXIC')]
+FX = 'KRW=X'
+COMPARE_YEARS = (1, 2, 5, 10, 20)
+
+
+def long_close(sym):
+    """20년 남짓의 종가 {거래소 현지 날짜: 종가}"""
+    res = chart(sym, 21 * 366)
+    m = res['meta']
+    # +1시간: 환율 봉은 런던 0시 기준이라 서머타임 때 하루 앞 날짜로 잡히는 것을 막는다
+    tz = dt.timezone(dt.timedelta(seconds=m.get('gmtoffset', 32400) + 3600))
+    D = {dt.datetime.fromtimestamp(t, tz).strftime('%Y-%m-%d'): c for t, c in zip(res['timestamp'], res['indicators']['quote'][0]['close']) if c}
+    reg = m.get('currentTradingPeriod', {}).get('regular', {})
+    if sym in ('^GSPC', '^IXIC') and reg.get('start', 0) <= time.time() < reg.get('end', 0):
+        D.pop(dt.datetime.fromtimestamp(reg['start'], tz).strftime('%Y-%m-%d'), None)   # 미국장이 열려 있으면 오늘 봉은 뺀다
+    return D
+
+
+def index_compare(L, stocks):
+    """지수 종가 L({심볼: {날짜: 종가}})과 관심종목 일봉 목록으로 기간별 수익률을 계산한다. 네트워크·파일 접근 없음"""
+    K = L.get('^KS11')
+    if not K:
+        return None
+    kd = sorted(K)
+    end = kd[-1]
+    ds = {s: sorted(D or {}) for s, D in L.items()}
+
+    def at(D, days, d):   # d 또는 그 전 마지막 종가
+        i = bisect.bisect_right(days, d)
+        return D[days[i - 1]] if i else None
+
+    def ret(D, days, a):
+        x, y = at(D, days, a), at(D, days, end)
+        return (y / x - 1) * 100 if x and y else None
+    r1 = lambda v: None if v is None else round(v, 1)
+    starts = [(label, kd[-n]) for n, label in PERIODS.items() if len(kd) >= n]   # 순위와 같은 날짜부터
+    for y in COMPARE_YEARS:
+        starts.append((f'{y}년', f'{int(end[:4]) - y}{end[4:].replace("-02-29", "-02-28")}'))
+    W = [(dict(zip(S['d'], S['c'])), S['d']) for S in stocks]
+    out = []
+    for label, a in starts:
+        fx = ret(L[FX], ds[FX], a) if L.get(FX) else None
+        row = {'기간': label, '시작': a, '지수': {}, '원화': {}}
+        for _, s in COMPARE:
+            v = ret(L[s], ds[s], a) if L.get(s) else None
+            row['지수'][s] = r1(v)
+            if s in ('^GSPC', '^IXIC'):
+                row['원화'][s] = r1(((1 + v / 100) * (1 + fx / 100) - 1) * 100) if v is not None and fx is not None else None
+        ks = ret(K, kd, a)
+        ws = [v for v in (ret(D, days, a) for D, days in W) if v is not None]   # 그 기간의 시세가 다 있는 종목만
+        if ks is not None and len(ws) >= max(1, len(W) / 2):
+            row['관심'] = {'중앙값': r1(statistics.median(ws)), '이긴수': sum(v > ks for v in ws), '전체': len(ws)}
+        out.append(row)
+    dd = {}
+    for _, s in COMPARE:
+        top = low = 0
+        for d in ds.get(s, []):
+            if starts[len(starts) - len(COMPARE_YEARS)][1] <= d <= end:
+                top = max(top, L[s][d]); low = min(low, L[s][d] / top - 1)
+        dd[s] = round(low * 100, 1) if top else None
+    return {'기준일': end, '기간별': out, '최대하락1년': dd}
+
+
+def fetch_compare():
+    def one(s):
+        try:
+            return s, long_close(s)
+        except Exception as e:
+            print('지수 비교 자료 실패:', s, str(e)[:80])
+            return s, None
+    with ThreadPoolExecutor(5) as ex:
+        return dict(ex.map(one, [s for _, s in COMPARE] + [FX]))
+
+
 def collect(slot):
     plan = PLAN[slot]
     data = {'slot': slot, 'title': SLOTS[slot], 'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'groups': {}, 'news': {}}
@@ -214,6 +289,8 @@ def collect(slot):
         index_charts()
         K = SERIES.get('^KS11')
         data['market'] = market_state(K, [SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES]) if K else None
+        halted = {r['sym'] for r in data['rules'] if r.get('거래없음')}
+        data['compare'] = index_compare(fetch_compare(), [SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES and r['심볼'] not in halted])
         if CHARTS:
             with open(os.path.join(DATA, 'charts.json'), 'w', encoding='utf-8') as f:
                 json.dump(CHARTS, f, ensure_ascii=False, separators=(',', ':'))
@@ -222,8 +299,9 @@ def collect(slot):
         prev = load('close')   # 마지막 마감 정리의 원칙 점검을 다시 보여 준다
         if prev and prev.get('rules'):
             data['rules'] = prev['rules']; data['rules_date'] = prev.get('rules_date', '')
-            if 'market' in prev:
-                data['market'] = prev['market']
+            for k in ('market', 'compare'):
+                if k in prev:
+                    data[k] = prev[k]
         if slot == 'evening':
             data['watch'] = watch_quotes(wl)
     return data
@@ -363,6 +441,45 @@ def section_rank(d):
             f'<div class="rg rp" role="group" aria-label="순위 기간">{"".join(btn)}</div>{"".join(blk)}')
 
 
+def section_compare(d):
+    if 'compare' not in d:
+        return ''
+    m = d['compare']
+    if not m:
+        return '<h3>지수와 비교</h3><p class="muted">갱신 실패</p>'
+
+    def pct(v):
+        if v is None:
+            return '<span class="flat">자료 없음</span>'
+        return f'<span class="{"up" if v > 0 else "down" if v < 0 else "flat"}">{"▲" if v > 0 else "▼" if v < 0 else ""}{abs(v):,.1f}%</span>'
+    btn, blk = [], []
+    for x in m['기간별']:
+        rows = []
+        for n, s in COMPARE:
+            rows.append((nm({'sym': s, 'name': n}), x['지수'][s], ''))
+            if s in x['원화']:
+                rows.append(('<span class="muted">원화 환산</span>', x['원화'][s], ''))
+        w = x.get('관심')
+        if w:
+            rows.append(('관심종목 중앙값', w['중앙값'], ' me'))
+        vs = [v for _, v, _ in rows if v is not None] + [0]
+        lo, span = min(vs), (max(vs) - min(vs)) or 1
+        zero = -lo / span * 100
+
+        def bar(v):
+            b = '' if v is None else f'<i class="{"n" if v < 0 else "p"}" style="left:{zero + min(v, 0) / span * 100:.1f}%;width:{abs(v) / span * 100:.1f}%"></i>'
+            return f'<div class="tk">{b}<u style="left:{zero:.1f}%"></u></div>'
+        on = 'on' if x['기간'] == '1년' else ''
+        note = f'관심종목 {w["전체"]}개 중 코스피보다 많이 오르거나 덜 내린 종목은 {w["이긴수"]}개입니다.' if w else '관심종목은 최근 1년까지만 계산합니다.'
+        btn.append(f'<button class="{on}" data-p="{x["기간"]}">{x["기간"]}</button>')
+        blk.append(f'<div class="xk {on}" data-p="{x["기간"]}"><div class="xb">' + ''.join(f'<div class="ir{c}"><span>{n}</span>{bar(v)}<span class="r">{pct(v)}</span></div>' for n, v, c in rows)
+                   + f'</div><p class="muted">{E(x["시작"])}부터 {E(m["기준일"])}까지. {note}</p></div>')
+    dd = ', '.join(f'{E(n)} {m["최대하락1년"][s]:.1f}%' for n, s in COMPARE if m['최대하락1년'].get(s) is not None)
+    return (f'<h3>지수와 비교 <span class="muted">(기준일 {E(m["기준일"])})</span></h3>'
+            f'<div class="rg xp" role="group" aria-label="비교 기간">{"".join(btn)}</div>{"".join(blk)}'
+            f'<p class="muted">최근 1년 중 고점에서 가장 많이 빠진 폭: {dd}<br>배당·세금·수수료는 뺀 수익률입니다. 관심종목은 지금 고른 목록이라 이미 오른 종목이 섞여 있을 수 있습니다. 지난 성과가 앞으로도 이어진다는 뜻은 아닙니다.</p>')
+
+
 # 표의 강조 기준. 화면 표시일 뿐 신호·경고에는 넣지 않는다
 RSI_HIGH, RSI_LOW, NEAR_HIGH = 70, 30, -5
 
@@ -450,7 +567,7 @@ def render_slot(d):
         return '<p class="muted">아직 이 시간대 자료가 없어요.</p>'
     full = d['slot'] == 'close'
     return (f'<p class="muted">갱신 {E(d["updated"])} (한국 시간)</p>'
-            + section_groups(d) + section_market(d) + section_watch(d) + section_rank(d) + section_rules(d, full) + section_news(d))
+            + section_groups(d) + section_market(d) + section_watch(d) + section_rank(d) + section_compare(d) + section_rules(d, full) + section_news(d))
 
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
@@ -488,6 +605,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
 .rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
+.xp{flex-wrap:wrap}.xp button{flex:1 1 21%}.xk{display:none}.xk.on{display:block}.xb{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ir{display:grid;grid-template-columns:114px minmax(0,1fr) 78px;gap:8px;align-items:center;min-height:40px;padding:4px 10px;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}.ir:last-child{border-bottom:0}.ir>span{white-space:nowrap;letter-spacing:-.03em}.ir.me{font-weight:700}
+.tk{position:relative;height:24px}.tk i{position:absolute;top:6px;height:12px;background:var(--mut);opacity:.55}.me .tk i{background:var(--fg);opacity:1}.tk .p{border-radius:0 4px 4px 0}.tk .n{border-radius:4px 0 0 4px}.tk u{position:absolute;top:0;bottom:0;width:1px;background:var(--mut)}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 #cv{touch-action:pan-y;margin-top:6px}#cv svg{display:block;width:100%}#cv text{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}#cr{min-height:38px;margin-top:6px}
 .mg{width:40px;height:36px;margin:-9px 0;padding:0;border:0;background:none;color:var(--mut);cursor:pointer;vertical-align:middle}.mg svg{display:block;margin:auto}
@@ -534,6 +654,7 @@ function draw(){document.querySelectorAll('#dlg .rg button').forEach(x=>{const o
  at(n-1);const mv=e=>{const b=$('cv').getBoundingClientRect();at(Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left-4)/(w-10)*(n-1)))));};$('cv').onpointermove=mv;$('cv').onpointerdown=mv;}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)openC(t.dataset.s);});
 document.querySelectorAll('.rp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.rp button,.rk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
+document.querySelectorAll('.xp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.xp button,.xk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
 document.querySelectorAll('#dlg .rg button').forEach(x=>x.onclick=()=>{rng=+x.dataset.r;draw();});
 $('cx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
 
