@@ -58,22 +58,8 @@
   ]
  },
  "news": {
-  "특징주": [
-   {
-    "title": "12월 25일 네프콘 라이브 방송",
-    "source": "네이버 프리미엄콘텐츠",
-    "time": "12-26 20:29",
-    "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQTXFwZDVKRHF4LTZjaWQ5TUFoenlTN3dRdEJQd1N1cGJ3SjRobWR5UUo2UmlpdXB5YWpwNmd3eWt5VzlqaGNWNDRra3pDQXdvckRyQlhZY0xrWVg1RUdJdGp2QWZic0V1ZDczUy1VSTVXb3YyMGJCSEJVZzA1VUg3RHA3WmN2MEFrcmp3?oc=5"
-   }
-  ],
-  "오전장 증시": [
-   {
-    "title": "12월 25일 네프콘 라이브 방송",
-    "source": "네이버 프리미엄콘텐츠",
-    "time": "12-26 20:29",
-    "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQTXFwZDVKRHF4LTZjaWQ5TUFoenlTN3dRdEJQd1N1cGJ3SjRobWR5UUo2UmlpdXB5YWpwNmd3eWt5VzlqaGNWNDRra3pDQXdvckRyQlhZY0xrWVg1RUdJdGp2QWZic0V1ZDczUy1VSTVXb3YyMGJCSEJVZzA1VUg3RHA3WmN2MEFrcmp3?oc=5"
-   }
-  ]
+  "특징주": [],
+  "오전장 증시": []
  },
  "watch": [
   {

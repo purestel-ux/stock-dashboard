@@ -83,6 +83,10 @@ def series(sym):
     return S
 
 
+# 뉴스에서 뺄 출처 (주소에 이 글자가 있으면 제외): 네이버 프리미엄콘텐츠
+NEWS_SKIP = ('premium.naver.com',)
+
+
 def news(query, n=6):
     url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': query + ' when:1d', 'hl': 'ko', 'gl': 'KR', 'ceid': 'KR:ko'})
     try:
@@ -93,6 +97,9 @@ def news(query, n=6):
     for it in root.iter('item'):
         title = it.findtext('title') or ''
         src = it.findtext('source') or ''
+        el = it.find('source')
+        if el is not None and any(k in (el.get('url') or '') for k in NEWS_SKIP):
+            continue
         if src and title.endswith(' - ' + src):
             title = title[: -len(src) - 3]
         try:
