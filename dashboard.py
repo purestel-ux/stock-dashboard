@@ -430,7 +430,7 @@ def build_page(latest):
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
 <title>주식 대시보드</title><meta name="robots" content="noindex"><style>{CSS}</style></head>
 <body data-latest="{latest}"><main>
-<h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇십 분 늦을 수 있음)<br>종목이나 지수를 누르면 최근 6개월 차트가 열립니다.</div>
+<h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇 시간 늦을 수 있으니 탭의 갱신 시각을 확인하세요)<br>종목이나 지수를 누르면 최근 6개월 차트가 열립니다.</div>
 <nav class="tabs">{tabs}</nav>{panes}
 <footer>시세: 야후 파이낸스(지연 시세) · 뉴스: 구글 뉴스 · 원칙: 직접 정리한 점검 기준.<br>
 원칙에 해당하는지 정리한 자료이며 매수·매도 추천이 아닙니다.</footer>
