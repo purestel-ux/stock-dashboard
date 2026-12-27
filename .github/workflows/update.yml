@@ -31,9 +31,23 @@ jobs:
         with:
           python-version: '3.12'
       - name: 자료 모으기
+        env:
+          SLOT: ${{ github.event.inputs.slot }}
+          CRON: ${{ github.event.schedule }}
         run: |
-          if [ -n "${{ github.event.inputs.slot }}" ]; then
-            python dashboard.py --slot "${{ github.event.inputs.slot }}"
+          # 예약 실행은 몇 시간씩 늦을 수 있어, 실행된 시각이 아니라 예약된 시각으로 시간대를 정한다.
+          # 위의 cron 을 바꾸면 여기도 똑같이 바꾼다.
+          if [ -z "$SLOT" ]; then
+            case "$CRON" in
+              '30 22 * * 0-4') SLOT=morning ;;
+              '10 3 * * 1-5')  SLOT=midday ;;
+              '40 6 * * 1-5')  SLOT=close ;;
+              '7 11 * * 1-5')  SLOT=evening ;;
+            esac
+          fi
+          echo "시간대: ${SLOT:-지금 시각 기준}"
+          if [ -n "$SLOT" ]; then
+            python dashboard.py --slot "$SLOT"
           else
             python dashboard.py
           fi
