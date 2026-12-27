@@ -289,7 +289,6 @@ def section_rank(d):
     rs = [r for r in d.get('rules', []) if r.get('수익') and not r.get('거래없음')]
     if not rs:
         return ''
-    halt = [r for r in d['rules'] if r.get('거래없음')]
     btn, blk = [], []
     for n, label in PERIODS.items():
         xs = sorted((r for r in rs if str(n) in r['수익']), key=lambda r: -r['수익'][str(n)])
@@ -301,10 +300,7 @@ def section_rank(d):
         btn.append(f'<button class="{on.strip()}" data-p="{n}">{label}</button>')
         blk.append(f'<div class="rk{on}" data-p="{n}"><p class="muted">{len(xs)}종목 중 오른 종목 {up}개</p><div class="two"><div><h4>수익률 상위</h4>{tbl(xs[:5])}</div>'
                    f'<div><h4>수익률 하위</h4>{tbl(xs[::-1][:5])}</div></div></div>')
-    note = ''
-    if halt:
-        note = '<div class="halt"><b>거래정지 의심</b> ' + ', '.join(f'{nm(r)} <span class="muted">마지막 거래 {int(r["거래없음"][5:7])}/{int(r["거래없음"][8:])} · {r["종가"]:,}원</span>' for r in halt) + '<div class="muted">순위와 신호 목록에서 뺐습니다. 공시를 확인하세요.</div></div>'
-    return (f'<h3>기간별 수익률 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>{note}'
+    return (f'<h3>기간별 수익률 <span class="muted">(기준일 {E(d.get("rules_date", ""))})</span></h3>'
             f'<div class="rg rp" role="group" aria-label="순위 기간">{"".join(btn)}</div>{"".join(blk)}')
 
 
@@ -431,7 +427,7 @@ button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--fg);width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
-.rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}.halt{border:1px solid var(--m20);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card);font-size:15px}
+.rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 #cv{touch-action:pan-y;margin-top:6px}#cv svg{display:block;width:100%}#cv text{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}#cr{min-height:38px;margin-top:6px}
@@ -496,6 +492,15 @@ let lw=innerWidth;addEventListener('resize',()=>{if(dlg.open&&innerWidth!==lw)dr
 '''
 
 
+def halt_note():
+    """맨 아래 안내에 이어 붙이는 거래정지 의심 종목 (마지막 마감 정리 기준)"""
+    hs = [r for r in (load('close') or {}).get('rules', []) if r.get('거래없음')]
+    if not hs:
+        return ''
+    names = ', '.join(f'{nm(r)}(마지막 거래 {int(r["거래없음"][5:7])}/{int(r["거래없음"][8:])}, {r["종가"]:,}원)' for r in hs)
+    return f'<br>거래정지 의심: {names}. 순위와 신호 목록에서 뺐으니 공시를 확인하세요.'
+
+
 def build_page(latest):
     datas = {k: load(k) for k in SLOTS}
     tabs = ''.join(f'<button data-k="{k}"><b>{E(v[:5])}</b><span>{E(v[6:])}</span></button>' for k, v in SLOTS.items())
@@ -508,7 +513,7 @@ def build_page(latest):
 <h1>주식 대시보드</h1><div class="muted">평일 07:30 · 12:10 · 15:40 · 20:00 자동 갱신 (GitHub 사정으로 몇 시간 늦을 수 있으니 탭의 갱신 시각을 확인하세요)<br>종목이나 지수를 누르면 최근 6개월 차트가 열립니다.</div>
 <nav class="tabs">{tabs}</nav>{panes}
 <footer>시세: 야후 파이낸스(지연 시세) · 뉴스: 구글 뉴스 · 원칙: 직접 정리한 점검 기준.<br>
-원칙에 해당하는지 정리한 자료이며 매수·매도 추천이 아닙니다.</footer>
+원칙에 해당하는지 정리한 자료이며 매수·매도 추천이 아닙니다.{halt_note()}</footer>
 </main>
 <dialog id="dlg"><div class="dh"><div><b id="ct"></b><div id="cp"></div></div><button id="cx" aria-label="닫기">✕</button></div>
 <div class="rg" role="group" aria-label="기간"><button data-r="21">1개월</button><button data-r="63">3개월</button><button data-r="125">6개월</button></div>
