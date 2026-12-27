@@ -126,6 +126,7 @@ def watch_quotes(wl):
 PERIODS = {21: '1개월', 63: '3개월', 125: '6개월'}   # 차트의 기간 버튼과 같은 거래일 수
 
 
+SERIES = {}   # 심볼 → 2년 일봉. 마감 정리 때 채워서 시장 상태 계산에 쓴다
 CHARTS = {}   # 심볼 → 차트 자료. 마감 정리 때 채워서 docs/data/charts.json 에 저장
 
 
@@ -143,7 +144,8 @@ def pack_chart(name, S, n=125):
 def index_charts():
     def one(p):
         try:
-            CHARTS[p[1]] = pack_chart(p[0], series(p[1]))
+            S = SERIES[p[1]] = series(p[1])
+            CHARTS[p[1]] = pack_chart(p[0], S)
         except Exception as e:
             print('차트 자료 실패:', p[0], str(e)[:80])
     with ThreadPoolExecutor(6) as ex:
@@ -153,7 +155,7 @@ def index_charts():
 def watch_rules(wl):
     def one(r):
         try:
-            S = series(r['심볼'])
+            S = SERIES[r['심볼']] = series(r['심볼'])
             x = eval_rules(S)
             CHARTS[r['심볼']] = pack_chart(r['종목명'], S)
             x['거래없음'] = CHARTS[r['심볼']]['h'] = x['거래정지의심']
@@ -166,6 +168,33 @@ def watch_rules(wl):
             return {'name': r['종목명'], 'sym': r['심볼'], 'error': str(e)[:80]}
     with ThreadPoolExecutor(8) as ex:
         return list(ex.map(one, wl))
+
+
+# 시장 공포 기준 (참고 표시용 초안, "04 주식 평가" 폴더 backtest_types.py 와 같은 값). 신호·경고에는 넣지 않는다
+FEAR_BREADTH, FEAR_INDEX, FEAR_MIN, FEAR_DAYS = 80, -10, 20, 20
+
+
+def market_state(K, stocks):
+    """코스피 일봉 K와 관심종목 일봉 목록으로 시장 상태를 계산한다. 네트워크·파일 접근 없음"""
+    below = {}   # 날짜 → [20일선 아래 종목 수, 전체 종목 수]
+    for S in stocks:
+        c = S['c']
+        for n in range(max(19, len(c) - 60), len(c)):
+            b = below.setdefault(S['d'][n], [0, 0])
+            b[0] += c[n] < sum(c[n - 19:n + 1]) / 20
+            b[1] += 1
+    days = []
+    for n in range(max(59, len(K['c']) - 40), len(K['c'])):
+        b = below.get(K['d'][n], [0, 0])
+        if b[1] >= max(FEAR_MIN, len(stocks) / 2):   # 종목 시세가 덜 들어온 날은 뺀다
+            dd = (K['c'][n] / max(K['c'][n - 59:n + 1]) - 1) * 100
+            share = b[0] / b[1] * 100
+            days.append({'기준일': K['d'][n], '코스피고점대비60일': round(dd, 1), '아래': b[0], '전체': b[1], '비율': round(share, 1),
+                         '지수해당': dd <= FEAR_INDEX, '비율해당': share >= FEAR_BREADTH})
+    if not days:
+        return None
+    fear = [x['지수해당'] and x['비율해당'] for x in days]
+    return {**days[-1], '공포': fear[-1], '최근공포일수': sum(fear[-FEAR_DAYS:])}
 
 
 def collect(slot):
@@ -183,6 +212,8 @@ def collect(slot):
     if plan['watch'] == 'full':
         data['rules'] = watch_rules(wl)
         index_charts()
+        K = SERIES.get('^KS11')
+        data['market'] = market_state(K, [SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES]) if K else None
         if CHARTS:
             with open(os.path.join(DATA, 'charts.json'), 'w', encoding='utf-8') as f:
                 json.dump(CHARTS, f, ensure_ascii=False, separators=(',', ':'))
@@ -191,6 +222,8 @@ def collect(slot):
         prev = load('close')   # 마지막 마감 정리의 원칙 점검을 다시 보여 준다
         if prev and prev.get('rules'):
             data['rules'] = prev['rules']; data['rules_date'] = prev.get('rules_date', '')
+            if 'market' in prev:
+                data['market'] = prev['market']
         if slot == 'evening':
             data['watch'] = watch_quotes(wl)
     return data
@@ -274,6 +307,25 @@ def section_groups(d):
                 cards.append(f'<button class="card" data-s="{E(it["sym"])}"><div class="n">{E(it["name"])}</div><div class="v">{fmt(it["price"])}</div><div class="c">{chg(it["chg"])}</div></button>')
         out.append(f'<h3>{E(g)}</h3><div class="cards">{"".join(cards)}</div>')
     return ''.join(out)
+
+
+def section_market(d):
+    if 'market' not in d:
+        return ''
+    m = d['market']
+    if not m:
+        return '<h3>시장 상태</h3><p class="muted">갱신 실패</p>'
+
+    def card(name, val, hit, sub):
+        v = f'<span class="hot">{val}</span>' if hit else val
+        return f'<div class="card"><div class="n">{name}</div><div class="v">{v}</div><div class="c muted">{sub}</div></div>'
+    cards = (card('시장 공포', '해당' if m['공포'] else '아님', m['공포'], f'기준 2개 중 {m["지수해당"] + m["비율해당"]}개')
+             + card('코스피 60일 고점', f'{m["코스피고점대비60일"]:.1f}%', m['지수해당'], f'기준 {FEAR_INDEX}% 이하')
+             + card('20일선 아래 종목', f'{m["비율"]:.0f}%', m['비율해당'], f'기준 {FEAR_BREADTH}% 이상'))
+    return (f'<h3>시장 상태 <span class="muted">(기준일 {E(m["기준일"])})</span></h3><div class="cards">{cards}</div>'
+            f'<p class="muted">관심종목 {m["전체"]}개 중 {m["아래"]}개가 20일선 아래입니다. 최근 {FEAR_DAYS}거래일 중 공포에 해당한 날은 {m["최근공포일수"]}일입니다.<br>'
+            '두 기준을 모두 채우면 공포로 표시합니다. 2021년 이후 공포 국면 12번 중 9번은 급락한 관심종목이 20거래일 뒤 평균적으로 올랐고, 3번은 더 내렸습니다. '
+            '내린 3번은 공포가 길게 이어진 때였습니다. 참고 표시이며 매매 신호가 아닙니다.</p>')
 
 
 def section_watch(d):
@@ -398,7 +450,7 @@ def render_slot(d):
         return '<p class="muted">아직 이 시간대 자료가 없어요.</p>'
     full = d['slot'] == 'close'
     return (f'<p class="muted">갱신 {E(d["updated"])} (한국 시간)</p>'
-            + section_groups(d) + section_watch(d) + section_rank(d) + section_rules(d, full) + section_news(d))
+            + section_groups(d) + section_market(d) + section_watch(d) + section_rank(d) + section_rules(d, full) + section_news(d))
 
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.

@@ -1,7 +1,7 @@
 {
  "slot": "close",
  "title": "15:40 마감 정리",
- "updated": "2026-12-27 11:04",
+ "updated": "2026-12-27 22:34",
  "groups": {
   "국내 증시": [
    {
@@ -44,38 +44,26 @@
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3646.7,
-    "chg": 0.7765406948933018,
+    "price": 3651.5,
+    "chg": 0.9091886767222279,
     "time": "12-25 03:44"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 49328.52,
-    "chg": -1.0582628812640604,
-    "time": "12-27 11:04"
+    "price": 49459.69,
+    "chg": 0.32870833949740774,
+    "time": "12-27 22:34"
    }
   ]
  },
  "news": {
   "마감 시황": [
    {
-    "title": "SK하이닉스, HBM4E 조기 양산…차세대 HBM 패권 굳힌다",
-    "source": "뉴스핌",
-    "time": "12-27 08:50",
-    "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1Pci1IWEZZT2NhOXpCZkYtd3JzU1JoRGhNb3R0dDR6b3FmVUhXR0FtSURlTFpuYmFQWmJGUUVaM3A0QnA3bEV2N193R0N2V2tNMTBGXzBOMEp1MjNJ?oc=5"
-   },
-   {
-    "title": "[시세] 리플(XRP) 랠리 반납…0.8314달러 넘을까",
+    "title": "[시세] 리플(XRP) 거래 식었다…0.8074달러 되찾을까",
     "source": "코인리더스",
-    "time": "12-27 09:05",
-    "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBkZWl2WUt1WXRpOFpuYXpxLVpZcl9hVTRyM0FDUHVlc1hIWkFiX1JOWHlWdEI1Q0Rkb05Pb19odEtjOFVGYjlXeTRB?oc=5"
-   },
-   {
-    "title": "[마켓] 외국인 올해 232조 순매도…JP모건 코스피 전망 하향",
-    "source": "자본시장뉴스",
-    "time": "12-26 14:30",
-    "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0zSFZPWHBBVVlSSjA0VHZ4cmRIanpLcXNFME1WWl9zSHFHYVJrdVdJODlTMVlBRi1SR1drNXJIblZnV202ck8zckRLdm5wYTVlWkZkUGdTRDNHRDA4bkxYbkNtMmVCTzMz?oc=5"
+    "time": "12-27 15:09",
+    "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBiMGxTWkZvbE1aS3NtaW9Fb3Z4TW5BbU1GRzBCOE9QRTFBNnNxU2d3a2pXLUFUY3dYOVBzTmZYVWRrWDdpdVJGZzhB?oc=5"
    },
    {
     "title": "[시세] 카르다노(ADA) 얇은 연휴장에 밀렸다…0.1302달러 넘을까",
@@ -84,13 +72,31 @@
     "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE0zd0NJVWJiRU5rTjFDSjBZR0dPSTlyT2FhODZrYzFfTk5UaDE2ZmtoelE4Y3JvQUpLZUM5Sjk4WV9BdWVtdVpVZEhB?oc=5"
    },
    {
-    "title": "美 '中 반도체 수출규제'에 韓 긴장…산업부, 긴급 대응 나서",
-    "source": "뉴스핌",
-    "time": "12-26 12:00",
-    "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBrVHlYeG1zb3RSMDBHTGxIR281elhuZWJhVzR1R2x4T1FhVjlPa3R5eDFoeWJaQWtrSkFkR2NpWU1BZlczQV80T2JIX3prMVp2WGVhblA3WDlYOUI5?oc=5"
+    "title": "[시세] 리플(XRP) 랠리 반납…0.8314달러 넘을까",
+    "source": "코인리더스",
+    "time": "12-27 09:05",
+    "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBkZWl2WUt1WXRpOFpuYXpxLVpZcl9hVTRyM0FDUHVlc1hIWkFiX1JOWHlWdEI1Q0Rkb05Pb19odEtjOFVGYjlXeTRB?oc=5"
    }
   ],
   "외국인 순매수": [
+   {
+    "title": "코스피, 한 주간 1.86% 올라 5240선…올해 마지막 주 배당락·외국인 수급 주목",
+    "source": "펜앤마이크",
+    "time": "12-27 19:24",
+    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE10ZG5VTHdraFZyRm9yZjVROUZ4Sk9MOGV2Ti1YanEtNktMNTFkU1BsTHduNE41RGxPeTQyLTFpZGJhTlNCeU9uT3MwWVk3YTA0UmRTS0NaQUVGOVlhSUZsRkVicUxkd1o4cVRN0gFvQVVfeXFMUGJ5UktPSzhPd0RWdEZpcDBqRU53TUctUmRDallWdllJd0trd18wWE5SQ1RBS1lnNTFyWEhBNVhCTzBkTVNJdDZISndCSlBzU3R6MWk0bDU2NVlCcVNGX01wbk53VW5rZUlmay1meTkw?oc=5"
+   },
+   {
+    "title": "[주간증시전망] 5200선 되찾은 코스피···배당락·美中 반도체 갈등 '변수'",
+    "source": "서울파이낸스",
+    "time": "12-27 17:00",
+    "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9fRFdmeS1qcjBhaGlaT1ZFZ0VKZkxncE54Umw3dDZKcVh4OVQ0cWpRQmx5dy1jMDR1a2NJTFA2Yk45U0M4WHRWdnhYRU1NRklsZUN1bzFjRmtRQUpCN21OZ1VJWUlMQjE4cUE?oc=5"
+   },
+   {
+    "title": "코스피, 산타랠리 기대에도 반도체 규제 부담…연말 수급 변수",
+    "source": "산경투데이",
+    "time": "12-27 12:41",
+    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE8wMWVQUG50TXlRbnY4UVNIX2xNVlpoXzVtQnY5UWFNSWtlT1EyNVpJeHdGbktvd1ZKci1LWTVPc2dHdEE4cUlUN05HX0p1WW9SRXE4UVZoWHYwQW9NR1diWGVVdllXNlBORE1JSWd3M0jSAXRBVV95cUxNc1gxX3ZmaGFpQnUwZC0zUXRPNEV3SkxKSXNLcjZFMW13NW9fc2xDOXU1S1gwQTgtd1ZJblhqU3VwOEd4cEpsZjRzYWktaVhSakZDc2lEMVV0YjlZMEZXVFh0eUJhTmNOY3VURUFOeWhpam5uZg?oc=5"
+   },
    {
     "title": "외인 순매도 232조 ‘사상 최대’… 리먼사태 7배",
     "source": "IT조선",
@@ -98,34 +104,16 @@
     "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1mVmRtemQ4dTVaMjZyUFVvX2pqWS1rZlpRTVVrUDFpeEtJUGM3Q3BmNzY3TnlHVGJOTkRKV29KbWctdHA2aU1IaWNKU2o1clhYbERZcmJmckRGVlY3RFc4MWEzd1hmNktHRDZDU2RZamLSAXRBVV95cUxNejJhUVpKVGhjRXU0RkVBbDFiQkpQSGtBa216aThZQW5wMXBfeVJDSmJCcDBBQXVuNExNUmN4blV3Wk1yNUFEb2R4dndZdmhSQ0FNR0pkOFpSOTE5eHowQlhFVDUyREJiYWMydWxtZ0pYVEtQUg?oc=5"
    },
    {
-    "title": "[초점] 빚투 26조 다시 넘었다…매수세는 로봇·건설로",
-    "source": "자본시장뉴스",
-    "time": "12-27 09:10",
-    "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5FS2JLbXExT2d6blpMcFYtb0xtZERJbWtSVVNDUmhyZ1F1UTRYTWlrTkltc010MFp5V1ZlR2dHekJNSWkxdzNnZTNYeGVjZENwLUdES0w2S0Q2UFdjcmQ1ZlpvWTZmcjlv?oc=5"
-   },
-   {
-    "title": "외국인 2.3조 팔고 기관 3.7조 샀다…올해 마지막 3거래일 코스피는",
-    "source": "데일리25",
-    "time": "12-27 00:15",
-    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE95VUgtU0o0S2dRd3JOdEI0YVc2N2x1MUFVS1hWc3NENTRoZURKdWdUNEplMlVPeUx4SXlwY192RHdwcEQwd2VxZXk3U3JoU2tqeldvSFFmX0lKdk9SaWxsNlFyZjJQaU14TWdLclh3?oc=5"
+    "title": "SK하이닉스도 현대차도 아니다…나만 빼고 4009억 사들인 '이곳'",
+    "source": "위키트리",
+    "time": "12-27 19:43",
+    "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5qbHBleGRtRk9IZE1OMFppWGpBc3NtSFZ1RnVxRFY2VndwZFZzdEYtUjJFRnhUeEZveVQxZHVfUF9SOXVSdmJtZW5RdzZRaE54cUN3UlVB?oc=5"
    },
    {
     "title": "외국인은 삼성전자·SK하이닉스 팔았다…새해 코스피 반등 가를 중국의 선택",
     "source": "핀포인트뉴스",
     "time": "12-27 08:33",
     "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE16bEZGV25YdVpfMGwyUjZyMXItSTFoYmdiWUNtS2ZtNEpDbUJLS0JNRTZKRHM4Vzk3UHcxTTJESW16M3pITWFvRk5Ic0M1WjVpV3cwWnh6OFVnV04xZFVlRm56WUIxSEpSSWxhdGNhVGRDOW_SAXdBVV95cUxNNmNPR2ZBNTd4cjFNbDUwVnJFUlk0aVhWWlViWFZDMGFUQy16RDlfM3JiU2lFSUJnSEw1dUJCbllpQndjNXl4bFk1Wl9fRXZvbjBUemRsSjhZVk1VbVZRYTBCWWl6RGwxcnFteGJjb0FhVmhkX2doMA?oc=5"
-   },
-   {
-    "title": "연말 코스피 11조 팔고 떠난 외국인...새해엔 돌아올까",
-    "source": "서울경제",
-    "time": "12-26 16:32",
-    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9uMkpDX0FhVVBlRld4QngzblM1R003NE95aEVVb3JzSTJPSEI5THcxR2FlaUh6d093TVpCcXU1bWdhdHVZNnhWWlg0akQ0cHN0dVHSAVNBVV95cUxQcUxxOXVCTjJBSVBLR3JwQktUUUFwSWZsMG5UR1FyT1ZYNzlEXzJnSS1FM1RKamZRak9yanVFeElvVEZLNEZoQVN2QjNjLUIyZDhKaw?oc=5"
-   },
-   {
-    "title": "올해 증시 남은 사흘…코스피, 배당락에 '수급 시험대'",
-    "source": "뉴스1",
-    "time": "12-27 06:00",
-    "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1nVTRWc0cyZlRMTUotN1NuMzB0XzZDbG42R1pfUGRkTmdXaEoxVllteHE2RTVMZ3JvTjJ3MXVtaloxUzVXaktEaWdaVHZ6Ri1OVzF3QVdmVG9UOXRYOGlr?oc=5"
    }
   ]
  },
@@ -3183,5 +3171,16 @@
    }
   }
  ],
+ "market": {
+  "기준일": "2026-12-24",
+  "코스피고점대비60일": -25.1,
+  "아래": 34,
+  "전체": 61,
+  "비율": 55.7,
+  "지수해당": true,
+  "비율해당": false,
+  "공포": false,
+  "최근공포일수": 0
+ },
  "rules_date": "2026-12-24"
 }
