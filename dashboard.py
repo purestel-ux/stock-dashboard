@@ -11,6 +11,7 @@ import bisect, csv, html, json, os, re, statistics, sys, time, datetime as dt
 import urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
+import seibro
 from rules import eval_rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -272,6 +273,19 @@ def fetch_compare():
         return dict(ex.map(one, [s for _, s in COMPARE] + [FX]))
 
 
+US_RANK_SLOTS = ('morning', 'evening')   # 서학개미 순위를 모으고 보여 줄 시간대
+
+
+def us_rank():
+    """서학개미 순위. 못 받으면 저장된 마지막 순위를 다시 쓴다"""
+    try:
+        return seibro.fetch_rank(dt.datetime.now(KST).date())
+    except Exception as e:
+        print('서학개미 순위 실패:', str(e)[:80])
+        old = [d['us_rank'] for d in map(load, US_RANK_SLOTS) if d and d.get('us_rank')]
+        return {**max(old, key=lambda x: x['결제일']), '지난자료': True} if old else None
+
+
 def collect(slot):
     plan = PLAN[slot]
     data = {'slot': slot, 'title': SLOTS[slot], 'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'groups': {}, 'news': {}}
@@ -281,6 +295,8 @@ def collect(slot):
         data['groups'][g] = [{'name': n, 'sym': s, **q} for (n, s), q in zip(GROUPS[g], qs)]
     for q in plan['news']:
         data['news'][q] = news(q)
+    if slot in US_RANK_SLOTS:
+        data['us_rank'] = us_rank()
     wl = read_watchlist()
     if plan['watch'] in ('quote', 'full'):
         data['watch'] = watch_quotes(wl)
@@ -480,6 +496,27 @@ def section_compare(d):
             f'<p class="muted">최근 1년 중 고점에서 가장 많이 빠진 폭: {dd}<br>배당·세금·수수료는 뺀 수익률입니다. 관심종목은 지금 고른 목록이라 이미 오른 종목이 섞여 있을 수 있습니다. 지난 성과가 앞으로도 이어진다는 뜻은 아닙니다.</p>')
 
 
+def section_us_rank(d):
+    if 'us_rank' not in d:
+        return ''
+    m = d['us_rank']
+    if not m:
+        return '<h3>서학개미 순매수·순매도</h3><p class="muted">갱신 실패</p>'
+
+    def tbl(xs):
+        return '<table class="q3">' + ''.join(f'<tr><td>{i}</td><td>{E(x["name"])}</td><td class="r">{x["net"]:+,.1f}</td></tr>' for i, x in enumerate(xs, 1)) + '</table>' if xs else '<p class="muted">없음</p>'
+    btn, blk = [], []
+    for k, span in (('주간', f'{m["주간시작"]}부터 {m["결제일"]}까지 결제분'), ('일간', f'{m["결제일"]} 하루 결제분')):
+        on = 'on' if k == '주간' else ''
+        btn.append(f'<button class="{on}" data-p="{k}">{k}</button>')
+        blk.append(f'<div class="zk {on}" data-p="{k}"><p class="muted">{span}, 단위 백만 달러</p><div class="two"><div><h4>순매수 상위</h4>{tbl(m[k]["순매수"])}</div>'
+                   f'<div><h4>순매도 상위</h4>{tbl(m[k]["순매도"])}</div></div></div>')
+    old = '이번에는 새 자료를 받지 못해 지난 자료를 보여 줍니다.<br>' if m.get('지난자료') else ''
+    return (f'<h3>서학개미 순매수·순매도 <span class="muted">(미국 주식)</span></h3><div class="rg zp" role="group" aria-label="집계 기간">{"".join(btn)}</div>{"".join(blk)}'
+            f'<p class="muted">{old}결제일 기준이라 실제 매매보다 며칠 늦습니다. 순매도는 거래 상위 종목의 매수액에서 매도액을 빼서 계산했습니다. 많이 사고판 종목이라는 뜻이며 매매 신호가 아닙니다. '
+            f'자료: <a href="{E(seibro.PAGE)}" target="_blank" rel="noopener" style="color:inherit">한국예탁결제원 세이브로</a></p>')
+
+
 # 표의 강조 기준. 화면 표시일 뿐 신호·경고에는 넣지 않는다
 RSI_HIGH, RSI_LOW, NEAR_HIGH = 70, 30, -5
 
@@ -567,7 +604,7 @@ def render_slot(d):
         return '<p class="muted">아직 이 시간대 자료가 없어요.</p>'
     full = d['slot'] == 'close'
     return (f'<p class="muted">갱신 {E(d["updated"])} (한국 시간)</p>'
-            + section_groups(d) + section_market(d) + section_watch(d) + section_rank(d) + section_compare(d) + section_rules(d, full) + section_news(d))
+            + section_groups(d) + section_us_rank(d) + section_market(d) + section_watch(d) + section_rank(d) + section_compare(d) + section_rules(d, full) + section_news(d))
 
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
@@ -605,7 +642,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
 .rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
-.xp{flex-wrap:wrap}.xp button{flex:1 1 21%}.xk{display:none}.xk.on{display:block}.xb{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.xp{flex-wrap:wrap}.xp button{flex:1 1 21%}.xk,.zk{display:none}.xk.on,.zk.on{display:block}.q3 td:first-child{width:36px;color:var(--mut);padding-right:0}.q3 td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q3 td:nth-child(3){width:84px}.xb{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ir{display:grid;grid-template-columns:114px minmax(0,1fr) 78px;gap:8px;align-items:center;min-height:40px;padding:4px 10px;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}.ir:last-child{border-bottom:0}.ir>span{white-space:nowrap;letter-spacing:-.03em}.ir.me{font-weight:700}
 .tk{position:relative;height:24px}.tk i{position:absolute;top:6px;height:12px;background:var(--mut);opacity:.55}.me .tk i{background:var(--fg);opacity:1}.tk .p{border-radius:0 4px 4px 0}.tk .n{border-radius:4px 0 0 4px}.tk u{position:absolute;top:0;bottom:0;width:1px;background:var(--mut)}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
@@ -654,6 +691,7 @@ function draw(){document.querySelectorAll('#dlg .rg button').forEach(x=>{const o
  at(n-1);const mv=e=>{const b=$('cv').getBoundingClientRect();at(Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left-4)/(w-10)*(n-1)))));};$('cv').onpointermove=mv;$('cv').onpointerdown=mv;}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)openC(t.dataset.s);});
 document.querySelectorAll('.rp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.rp button,.rk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
+document.querySelectorAll('.zp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.zp button,.zk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
 document.querySelectorAll('.xp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.xp button,.xk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
 document.querySelectorAll('#dlg .rg button').forEach(x=>x.onclick=()=>{rng=+x.dataset.r;draw();});
 $('cx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
