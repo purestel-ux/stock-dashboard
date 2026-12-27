@@ -27,12 +27,14 @@ SLOTS = {
 }
 GROUPS = {
     '해외 증시': [('S&P 500', '^GSPC'), ('나스닥', '^IXIC'), ('다우', '^DJI'), ('필라델피아 반도체', '^SOX'), ('VIX', '^VIX')],
+    '미국 주요 종목': [('엔비디아', 'NVDA'), ('마이크론', 'MU'), ('브로드컴', 'AVGO'), ('TSMC', 'TSM'), ('AMD', 'AMD'),
+                 ('테슬라', 'TSLA'), ('애플', 'AAPL'), ('마이크로소프트', 'MSFT'), ('알파벳', 'GOOGL')],
     '미국 선물': [('S&P 선물', 'ES=F'), ('나스닥 선물', 'NQ=F')],
     '국내 증시': [('코스피', '^KS11'), ('코스닥', '^KQ11')],
     '환율·금리·원자재': [('원/달러', 'KRW=X'), ('미국 10년물', '^TNX'), ('WTI', 'CL=F'), ('금', 'GC=F'), ('비트코인', 'BTC-USD')],
 }
 PLAN = {   # 시간대별로 모을 것
-    'morning': {'groups': ['해외 증시', '환율·금리·원자재', '국내 증시'], 'news': ['미국 증시 마감', '반도체 주가', '코스피 전망'], 'watch': 'reuse'},
+    'morning': {'groups': ['해외 증시', '미국 주요 종목', '환율·금리·원자재', '국내 증시'], 'news': ['미국 증시 마감', '반도체 주가', '코스피 전망'], 'watch': 'reuse'},
     'midday': {'groups': ['국내 증시', '환율·금리·원자재'], 'news': ['특징주', '오전장 증시'], 'watch': 'quote'},
     'close': {'groups': ['국내 증시', '환율·금리·원자재'], 'news': ['마감 시황', '외국인 순매수'], 'watch': 'full'},
     'evening': {'groups': ['미국 선물', '국내 증시', '환율·금리·원자재'], 'news': ['증시 일정', '반도체 전망'], 'watch': 'reuse'},
@@ -57,14 +59,13 @@ def quote(sym):
     try:
         res = chart(sym, 10)
         m = res['meta']
-        closes = [c for c in res['indicators']['quote'][0]['close'] if c is not None]
-        price = m.get('regularMarketPrice') or closes[-1]
-        prev = m.get('chartPreviousClose')
-        # 마지막 봉이 오늘 봉이면 그 전 봉이 전일 종가
-        if len(closes) >= 2:
-            last_day = dt.datetime.fromtimestamp(res['timestamp'][-1], KST).date()
-            mkt_day = dt.datetime.fromtimestamp(m.get('regularMarketTime', res['timestamp'][-1]), KST).date()
-            prev = closes[-2] if last_day == mkt_day else closes[-1]
+        bars = [(t, c) for t, c in zip(res['timestamp'], res['indicators']['quote'][0]['close']) if c is not None]
+        price = m.get('regularMarketPrice') or bars[-1][1]
+        # 전일 종가 = 시세 날짜보다 앞선 마지막 봉. 날짜는 거래소 현지 기준 (미국장은 한국 시간으로 자정을 넘긴다)
+        tz = dt.timezone(dt.timedelta(seconds=m.get('gmtoffset', 32400)))
+        day = lambda t: dt.datetime.fromtimestamp(t, tz).date()
+        mkt_day = day(m.get('regularMarketTime', bars[-1][0]))
+        prev = next((c for t, c in reversed(bars) if day(t) < mkt_day), None)
         t = dt.datetime.fromtimestamp(m.get('regularMarketTime', 0), KST).strftime('%m-%d %H:%M')
         return {'price': price, 'chg': (price / prev - 1) * 100 if prev else None, 'time': t}
     except Exception as e:
@@ -118,14 +119,6 @@ def watch_quotes(wl):
 PERIODS = {21: '1개월', 63: '3개월', 125: '6개월'}   # 차트의 기간 버튼과 같은 거래일 수
 
 
-def halted(S):
-    """마지막 날부터 거꾸로 거래량 0이 2일 이상 이어지면 거래정지로 의심하고 마지막 거래일을 돌려준다"""
-    n = 0
-    while n < len(S['v']) and not S['v'][-1 - n]:
-        n += 1
-    return S['d'][-1 - n] if 2 <= n < len(S['v']) else ''
-
-
 CHARTS = {}   # 심볼 → 차트 자료. 마감 정리 때 채워서 docs/data/charts.json 에 저장
 
 
@@ -156,8 +149,10 @@ def watch_rules(wl):
             S = series(r['심볼'])
             x = eval_rules(S)
             CHARTS[r['심볼']] = pack_chart(r['종목명'], S)
-            x['거래없음'] = CHARTS[r['심볼']]['h'] = halted(S)
+            x['거래없음'] = CHARTS[r['심볼']]['h'] = x['거래정지의심']
             c = S['c']
+            x['시가'] = S['o'][-1]
+            x['이평'] = {str(k): sum(c[-k:]) / k for k in (3, 5, 10, 20, 60, 200) if len(c) >= k}   # 돋보기 설명용
             x['수익'] = {str(n): round((c[-1] / c[-n] - 1) * 100, 1) for n in PERIODS if len(c) >= n}
             return {'name': r['종목명'], 'sym': r['심볼'], 'theme': r.get('테마', ''), **x}
         except Exception as e:
@@ -226,6 +221,41 @@ def nm(x):
     return f'<button class="nm" data-s="{E(x["sym"])}">{E(x["name"])}</button>'
 
 
+# 돋보기 설명: (묶음, 판정 키, 이름, 기준). 기준을 바꾸면 rules.py 와 함께 고친다.
+EXPLAIN = [
+    ('종목 선정', '바닥권', '바닥권', '1년(250거래일) 최고 종가 대비 -50% 이하'),
+    ('종목 선정', '추격주의', '추격주의', '20거래일 수익률 +30% 이상, 또는 1년 최고 종가 대비 -5% 이내'),
+    ('매수 신호 5가지', '골든크로스3_5', '골든크로스', '최근 3거래일 안에 3일선이 5일선을 위로 돌파'),
+    ('매수 신호 5가지', 'RSI반등', 'RSI 반등', '최근 3거래일 안에 RSI(14)가 30 미만에서 30 이상으로 올라옴. RSI는 최근 14거래일의 상승폭과 하락폭을 비교한 0~100 값으로, 70 이상이면 상승, 30 이하면 하락 쪽으로 크게 쏠린 상태'),
+    ('매수 신호 5가지', '몸통5일선돌파', '몸통 5일선 돌파', '기준일 시가는 5일선 아래, 종가는 5일선 위'),
+    ('매수 신호 5가지', '정배열5_20_60', '정배열', '5일선이 20일선과 60일선보다 모두 위'),
+    ('매수 신호 5가지', '거래량양봉', '거래량 실린 양봉', '최근 5거래일 안에 거래량이 직전 20일 평균의 2배 이상이고, 시가보다 오르며 전일 대비 +3% 이상인 날이 있음'),
+    ('경계·정리 기준', '이탈5_10일선', '5·10일선 이탈', '종가가 5일선과 10일선보다 모두 아래'),
+    ('경계·정리 기준', '이탈20일선', '20일선 이탈', '종가가 20일선 아래'),
+    ('경계·정리 기준', '고점대비10_20', '고점 대비 -10~-20%', '60거래일 최고 종가 대비 -10% ~ -20%'),
+    ('경계·정리 기준', '고점대비20초과', '고점 대비 -20% 초과', '60거래일 최고 종가 대비 -20%보다 더 하락'),
+    ('참고', '위200일선', '200일선 위', '종가가 200일선 위'),
+    ('참고', '거래정지의심', '거래정지 의심', '마지막 날까지 거래량 0이 2일 이상 이어짐'),
+]
+LENS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
+
+
+def lens(x):
+    return f'<button class="mg" data-w="{E(x["sym"])}" aria-label="{E(x["name"])} 판정 설명">{LENS}</button>'
+
+
+def why_data():
+    """돋보기 창에 쓸 자료. 마지막 마감 정리의 원칙 점검에서 뽑는다"""
+    out = {}
+    for x in (load('close') or {}).get('rules', []):
+        if 'error' not in x:
+            out[x['sym']] = {'n': x['name'], 'd': x['기준일'], 'c': x['종가'], 'o': x.get('시가'), 'y': x['고점대비1년'], 'q': x['고점대비60일'], 'm': x['수익률20일'],
+                             'r': x['RSI14'], 'a': {k: round(v, 1) for k, v in x.get('이평', {}).items()}, 'h': x.get('거래정지의심', ''),
+                             'k': [None if x.get(e[1], '') is None else int(bool(x.get(e[1]))) for e in EXPLAIN]}
+    js = json.dumps({'e': EXPLAIN, 's': out}, ensure_ascii=False, separators=(',', ':'))
+    return js.replace('<', '\\u003c')
+
+
 def section_groups(d):
     out = []
     for g, items in d['groups'].items():
@@ -278,6 +308,24 @@ def section_rank(d):
             f'<div class="rg rp" role="group" aria-label="순위 기간">{"".join(btn)}</div>{"".join(blk)}')
 
 
+# 표의 강조 기준. 화면 표시일 뿐 신호·경고에는 넣지 않는다
+RSI_HIGH, RSI_LOW, NEAR_HIGH = 70, 30, -5
+
+
+def c_rsi(r):
+    v = r['RSI14']
+    return f'<span class="hot">{v}</span>' if not r.get('거래없음') and (v >= RSI_HIGH or v <= RSI_LOW) else str(v)
+
+
+def c_high(r):
+    t = f'{r["고점대비1년"]:.1f}%'
+    return f'<b>{t}</b>' if r['고점대비1년'] > NEAR_HIGH else t
+
+
+def c_ma20(r):
+    return '<span class="am">아래</span>' if r['이탈20일선'] else '위'
+
+
 def section_rules(d, full):
     rs = [r for r in d.get('rules', []) if 'error' not in r]
     if not rs:
@@ -292,32 +340,41 @@ def section_rules(d, full):
     weak = [r for r in live if nsig(r) < 2 and r['이탈20일선']]
     date = f'<span class="muted">(기준일 {E(d.get("rules_date", ""))})</span>'
     note = ('<p class="muted">추천 목록이 아니라 상태 요약입니다. 과거 2년 검증에서 신호 개수는 이후 수익률과 거의 관계가 없었고, '
-            '신호가 있어도 20일선 아래인 종목은 다소 약했습니다. "1년 고점"은 최근 1년 최고 종가 대비 등락입니다.</p>')
+            '신호가 있어도 20일선 아래인 종목은 다소 약했습니다. "1년 고점"은 최근 1년 최고 종가 대비 등락입니다. 돋보기를 누르면 어떤 기준에 해당하는지 볼 수 있습니다.</p>')
 
     def tbl(xs):
         if not xs:
             return '<p class="muted">없음</p>'
-        rows = ''.join(f'<tr><td>{nm(r)}{warn(r)}</td><td class="r">{nsig(r)}개</td><td class="r">{r["고점대비1년"]:.1f}%</td></tr>' for r in xs)
+        rows = ''.join(f'<tr class="t1"><td><div class="nr">{nm(r)}{lens(r)}</div></td><td class="r">{nsig(r)}개</td><td class="r">{c_high(r)}</td></tr><tr class="t2"><td colspan="3" class="muted">{E(brief(r, False))}</td></tr>' for r in xs)
         return f'<table class="k3"><tr><th>종목</th><th class="r">신호</th><th class="r">1년 고점</th></tr>{rows}</table>'
 
-    def warn(r):
-        w = [x for x in r.get('경고', '').split('/') if x and '20일선 아래' not in x]
-        return f'<div class="muted">{E(", ".join(w))}</div>' if w else ''
+    def brief(r, sig):
+        """표에 넣는 한 줄 설명. 행 높이가 같아야 좌우 표가 맞으므로 짧게 쓴다 (20일선 위·아래는 표에 따로 있다)"""
+        if r.get('거래없음'):
+            return f'거래정지 의심, 마지막 거래 {int(r["거래없음"][5:7])}/{int(r["거래없음"][8:])}, 공시 확인'
+        w = (['바닥권'] if r['바닥권'] else []) + ([f'신호 {nsig(r)}개'] if sig else []) + (['추격주의'] if r['추격주의'] else [])
+        if r['이탈5_10일선'] and not r['이탈20일선']:
+            w.append('5·10선 이탈')
+        if r['고점대비10_20']:
+            w.append('고점 -10~-20%')
+        return ', '.join(w) or '경고 없음'
     split = (f'<div class="two"><div><h4>신호 2개 이상 · 20일선 위 ({len(above)})</h4>{tbl(above)}</div>'
              f'<div><h4>신호 2개 이상 · 20일선 아래 ({len(below)})</h4>{tbl(below)}</div></div>')
     if not full:
-        names = ', '.join(nm(r) for r in weak) or '없음'
+        names = f'<div class="ng">{"".join(f"<div class=nr>{nm(r)}{lens(r)}</div>" for r in weak)}</div>' if weak else '<p class="muted">없음</p>'
         return (f'<h3>원칙 점검 {date}</h3>{note}{split}'
-                f'<h4>신호 0~1개 · 20일선 아래 ({len(weak)})</h4><p class="s">{names}</p>')
+                f'<h4>신호 0~1개 · 20일선 아래 ({len(weak)})</h4>{names}')
     head = '<tr><th>종목</th><th class="r">20일선</th><th class="r">1년 고점</th><th class="r">RSI</th></tr>'
 
     def row(r):
-        return (f'<tr><td>{nm(r)}<div class="muted">{"거래정지 의심" if r.get("거래없음") else E(r["요약"])}</div></td>'
-                f'<td class="r">{"아래" if r["이탈20일선"] else "위"}</td>'
-                f'<td class="r">{r["고점대비1년"]:.1f}%</td><td class="r">{r["RSI14"]}</td></tr>')
+        return (f'<tr class="t1"><td><div class="nr">{nm(r)}{lens(r)}</div></td>'
+                f'<td class="r">{c_ma20(r)}</td>'
+                f'<td class="r">{c_high(r)}</td><td class="r">{c_rsi(r)}</td></tr>'
+                f'<tr class="t2"><td colspan="4" class="muted">{E(brief(r, True))}</td></tr>')
     half = (len(rs) + 1) // 2
     left, right = (''.join(row(r) for r in xs) for xs in (rs[:half], rs[half:]))
     return (f'<h3>원칙 점검 {date}</h3>{note}{split}<h4>전체 {len(rs)}종목</h4>'
+            f'<p class="muted">강조: RSI <span class="hot">{RSI_HIGH} 이상·{RSI_LOW} 이하</span>, 20일선 <span class="am">아래</span>, 1년 고점 <b>{NEAR_HIGH}% 이내</b>. 확인해 볼 상태라는 뜻이며 좋고 나쁨이나 매매 신호가 아닙니다.</p>'
             f'<div class="two join"><table class="k4">{head}{left}</table><table class="k4">{head}{right}</table></div>')
 
 
@@ -343,8 +400,8 @@ def render_slot(d):
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
 CSS = '''
-:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#6e6e73;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0;--m20:#eb6834;--m60:#4a3aa7}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff;--m20:#d95926;--m60:#9085e9}}
+:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#6e6e73;--card:#fff;--line:#e5e5ea;--up:#d70015;--down:#0058d0;--m20:#eb6834;--m60:#4a3aa7;--am:#b4470f;--hot:#fde8d7}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f2;--mut:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--up:#ff6961;--down:#64a8ff;--m20:#d95926;--m60:#9085e9;--am:#ff9d6e;--hot:#4a2b17}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:"Samsung One UI",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:960px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -364,6 +421,8 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-v
 .q td:nth-child(2){width:27%}.q td:nth-child(3){width:26%}
 .k3 th:nth-child(2){width:18%}.k3 th:nth-child(3){width:25%}
 .k4 tr>:nth-child(2){width:17%}.k4 tr>:nth-child(3){width:21%}.k4 tr>:nth-child(4){width:13%}
+.t1 td{border-bottom:0;padding-bottom:3px}.t2 td{padding-top:0;letter-spacing:-.04em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am{color:var(--am)}.hot{color:var(--am);background:var(--hot);font-weight:700;border-radius:6px;padding:2px 5px;margin:0 -5px}p .hot{margin:0}
 .join{gap:0}.join table{border-radius:0}.join table+table tr:first-child{display:none}
 ul{margin:0;padding:0;list-style:none}ul.news li{border-bottom:1px solid var(--line);font-size:15px}ul.news a{display:block;padding:10px 2px;color:var(--fg);text-decoration:none}ul.news a .muted{display:block;margin-top:2px}
 footer{margin:28px 0 8px;color:var(--mut);font-size:12.5px}
@@ -371,16 +430,21 @@ button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .nm{font:inherit;color:inherit;background:none;border:0;padding:6px 0;margin:-6px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--fg);width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
 .rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}.halt{border:1px solid var(--m20);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card);font-size:15px}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 #cv{touch-action:pan-y;margin-top:6px}#cv svg{display:block;width:100%}#cv text{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}#cr{min-height:38px;margin-top:6px}
+.mg{width:40px;height:36px;margin:-9px 0;padding:0;border:0;background:none;color:var(--mut);cursor:pointer;vertical-align:middle}.mg svg{display:block;margin:auto}
+.nr{display:flex;align-items:center;justify-content:space-between}.nr .nm{min-width:0}.nr .mg{flex:none;width:34px;margin-right:-8px}
+.ng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ng .nr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding-left:12px;min-height:44px;font-size:15px}.ng .nm{flex:1;text-decoration:none;padding:11px 0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ng .mg{width:40px;height:42px;margin:0}
+#ws{margin:10px 0 2px;font-size:15px}.wy{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.wy i{font-style:normal;font-size:12.5px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:2px 0;color:var(--mut);align-self:start}.wy.y i{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}.wy:not(.y) b{font-weight:500}
 @media(min-width:600px){
 dialog{max-width:640px;margin:auto;border-radius:20px;padding:20px}
 main{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}h1{font-size:22px}
 .tabs{gap:8px;margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}.tabs button{min-height:46px}.tabs b,.tabs span{display:inline;font-size:15px}.tabs b{margin-right:5px}
 .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.card{padding:11px 12px}.card .n{font-size:13px}.card .v{font-size:20px}
+.ng{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ng .nr{font-size:14px}
 .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 table{font-size:14px}.join table{border-radius:12px}.join table+table tr:first-child{display:table-row}
 }
@@ -417,6 +481,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)
 document.querySelectorAll('.rp button').forEach(x=>x.onclick=()=>document.querySelectorAll('.rp button,.rk').forEach(y=>y.classList.toggle('on',y.dataset.p===x.dataset.p)));
 document.querySelectorAll('#dlg .rg button').forEach(x=>x.onclick=()=>{rng=+x.dataset.r;draw();});
 $('cx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
+
+/* 돋보기: 판정 설명 */
+const WY=JSON.parse($('wd').textContent),dw=$('dlw');
+function openW(sym){const s=WY.s[sym];if(!s)return;const a=s.a,sg=v=>(v>0?'+':'')+v.toFixed(1)+'%',ln=(...k)=>k.filter(x=>a[x]!=null).map(x=>x+'일선 '+nf(a[x])).join(' · '),pr='종가 '+nf(s.c);
+ const val={'바닥권':'1년 고점 대비 '+sg(s.y),'추격주의':'20거래일 '+sg(s.m)+' · 1년 고점 대비 '+sg(s.y),'골든크로스3_5':ln(3,5),'RSI반등':'RSI '+s.r,'몸통5일선돌파':(s.o==null?'':'시가 '+nf(s.o)+' · ')+pr+' · '+ln(5),'정배열5_20_60':ln(5,20,60),'이탈5_10일선':pr+' · '+ln(5,10),'이탈20일선':pr+' · '+ln(20),'고점대비10_20':'60일 고점 대비 '+sg(s.q),'고점대비20초과':'60일 고점 대비 '+sg(s.q),'위200일선':pr+' · '+ln(200),'거래정지의심':s.h?'마지막 거래 '+s.h:''};
+ let g='',o='';WY.e.forEach((e,i)=>{if(e[0]!==g){g=e[0];o+='<h4>'+g+'</h4>';}const k=s.k[i];
+  o+=`<div class="wy${k?' y':''}"><i>${k==null?'자료 부족':k?'해당':'아님'}</i><div><b>${e[2]}</b><div class="muted">${e[3]}</div>${val[e[1]]?'<div class="muted">현재: '+val[e[1]]+'</div>':''}</div></div>`;});
+ const hit=WY.e.filter((e,i)=>s.k[i]).map(e=>e[2]);
+ $('wt').textContent=s.n;$('wp').textContent='판정 설명 · 기준일 '+s.d;$('ws').textContent=hit.length?'해당: '+hit.join(', '):'해당하는 기준이 없습니다.';$('wv').innerHTML=o;dw.showModal();dw.scrollTop=0;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)openW(t.dataset.w);});
+$('wx').onclick=()=>dw.close();dw.onclick=e=>{if(e.target===dw)dw.close();};
 let lw=innerWidth;addEventListener('resize',()=>{if(dlg.open&&innerWidth!==lw)draw();lw=innerWidth;});
 '''
 
@@ -438,7 +513,10 @@ def build_page(latest):
 <dialog id="dlg"><div class="dh"><div><b id="ct"></b><div id="cp"></div></div><button id="cx" aria-label="닫기">✕</button></div>
 <div class="rg" role="group" aria-label="기간"><button data-r="21">1개월</button><button data-r="63">3개월</button><button data-r="125">6개월</button></div>
 <div class="lg"><span><i style="background:var(--fg)"></i>종가</span><span><i style="background:var(--m20)"></i>20일선</span><span><i style="background:var(--m60)"></i>60일선</span></div>
-<div id="cv"></div><div id="cr" class="muted" aria-live="polite"></div></dialog><script>{JS}</script></body></html>'''
+<div id="cv"></div><div id="cr" class="muted" aria-live="polite"></div></dialog>
+<dialog id="dlw"><div class="dh"><div><b id="wt"></b><div id="wp" class="muted"></div></div><button id="wx" aria-label="닫기">✕</button></div>
+<div id="ws"></div><div id="wv"></div><p class="muted">일봉 종가 기준입니다. 과거 검증에서 신호 개수는 이후 수익률과 거의 관계가 없었습니다. 매수·매도 추천이 아닙니다.</p></dialog>
+<script type="application/json" id="wd">{why_data()}</script><script>{JS}</script></body></html>'''
 
 
 def pick_slot(now):

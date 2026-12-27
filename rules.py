@@ -42,6 +42,11 @@ def eval_rules(S, avg=None):
     r['이탈20일선'] = C[n] < m20
     r['고점대비10_20'] = -20 <= r['고점대비60일'] <= -10
     r['고점대비20초과'] = r['고점대비60일'] < -20
+    # 마지막 날부터 거꾸로 거래량 0이 2일 이상 이어지면 거래정지 의심 → 마지막 거래일 (아니면 빈칸)
+    z = 0
+    while z <= n and not V[n-z]:
+        z += 1
+    r['거래정지의심'] = S['d'][n-z] if 2 <= z <= n else ''
     if avg:
         r['평단수익률'] = pct(C[n], avg)
         p = r['평단수익률']
@@ -49,6 +54,7 @@ def eval_rules(S, avg=None):
         r['손실관리점검'] = p < 0 and r['이탈20일선']
     buy = [k for k in ['골든크로스3_5', 'RSI반등', '몸통5일선돌파', '정배열5_20_60', '거래량양봉'] if r[k]]
     warn = []
+    if r['거래정지의심']: warn.append('거래정지 의심')
     if r['추격주의']: warn.append('급등·고점 근처(추격주의)')
     if r['이탈20일선']: warn.append('종가 20일선 아래')
     elif r['이탈5_10일선']: warn.append('5·10일선 이탈')
@@ -57,4 +63,6 @@ def eval_rules(S, avg=None):
     r['충족신호'] = '/'.join(buy)
     r['경고'] = '/'.join(warn)
     r['요약'] = ('바닥권' if r['바닥권'] else '바닥권 아님') + f', 신호 {len(buy)}개' + (', 경고: ' + ', '.join(warn) if warn else '')
+    if r['거래정지의심']:
+        r['요약'] = f"거래정지 의심 (마지막 거래 {r['거래정지의심']}), 공시 확인 필요"
     return r
