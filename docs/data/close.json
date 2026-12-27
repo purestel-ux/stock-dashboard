@@ -1,7 +1,7 @@
 {
  "slot": "close",
  "title": "15:40 마감 정리",
- "updated": "2026-12-27 10:20",
+ "updated": "2026-12-27 10:45",
  "groups": {
   "국내 증시": [
    {
@@ -51,9 +51,9 @@
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 49193.68,
-    "chg": -1.3287211036694724,
-    "time": "12-27 10:20"
+    "price": 49229.93,
+    "chg": -1.2560118885834748,
+    "time": "12-27 10:45"
    }
   ]
  },
@@ -116,22 +116,22 @@
     "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE95VUgtU0o0S2dRd3JOdEI0YVc2N2x1MUFVS1hWc3NENTRoZURKdWdUNEplMlVPeUx4SXlwY192RHdwcEQwd2VxZXk3U3JoU2tqeldvSFFmX0lKdk9SaWxsNlFyZjJQaU14TWdLclh3?oc=5"
    },
    {
-    "title": "연말 코스피 11조 팔고 떠난 외국인...새해엔 돌아올까",
-    "source": "서울경제",
-    "time": "12-26 16:32",
-    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9uMkpDX0FhVVBlRld4QngzblM1R003NE95aEVVb3JzSTJPSEI5THcxR2FlaUh6d093TVpCcXU1bWdhdHVZNnhWWlg0akQ0cHN0dVHSAVNBVV95cUxQcUxxOXVCTjJBSVBLR3JwQktUUUFwSWZsMG5UR1FyT1ZYNzlEXzJnSS1FM1RKamZRak9yanVFeElvVEZLNEZoQVN2QjNjLUIyZDhKaw?oc=5"
-   },
-   {
     "title": "외국인은 삼성전자·SK하이닉스 팔았다…새해 코스피 반등 가를 중국의 선택",
     "source": "핀포인트뉴스",
     "time": "12-27 08:33",
     "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE16bEZGV25YdVpfMGwyUjZyMXItSTFoYmdiWUNtS2ZtNEpDbUJLS0JNRTZKRHM4Vzk3UHcxTTJESW16M3pITWFvRk5Ic0M1WjVpV3cwWnh6OFVnV04xZFVlRm56WUIxSEpSSWxhdGNhVGRDOW_SAXdBVV95cUxNNmNPR2ZBNTd4cjFNbDUwVnJFUlk0aVhWWlViWFZDMGFUQy16RDlfM3JiU2lFSUJnSEw1dUJCbllpQndjNXl4bFk1Wl9fRXZvbjBUemRsSjhZVk1VbVZRYTBCWWl6RGwxcnFteGJjb0FhVmhkX2doMA?oc=5"
    },
    {
-    "title": "외국인 12월에만 11조원 팔았다…새해 증시 반등 변수는?",
-    "source": "ER 이코노믹리뷰",
-    "time": "12-26 18:14",
-    "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE90OFRRUWowckZlaDdJZTBNS0dpSFJuLUZPLVUzUHdydlg3c3N0MTBUS0ZEcG5jR0xESk85NFdrODNkMU94cVo2NEhpak1oWFE3ZjFtUVFiSjZQRFNYdzFicmk5akZVcTBaRU12Vg?oc=5"
+    "title": "연말 코스피 11조 팔고 떠난 외국인...새해엔 돌아올까",
+    "source": "서울경제",
+    "time": "12-26 16:32",
+    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9uMkpDX0FhVVBlRld4QngzblM1R003NE95aEVVb3JzSTJPSEI5THcxR2FlaUh6d093TVpCcXU1bWdhdHVZNnhWWlg0akQ0cHN0dVHSAVNBVV95cUxQcUxxOXVCTjJBSVBLR3JwQktUUUFwSWZsMG5UR1FyT1ZYNzlEXzJnSS1FM1RKamZRak9yanVFeElvVEZLNEZoQVN2QjNjLUIyZDhKaw?oc=5"
+   },
+   {
+    "title": "코스피 외국인 비중 8개월만에 최저…새해는 어떨까",
+    "source": "SBS 뉴스",
+    "time": "12-26 14:55",
+    "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE01SXh3Q3VNRFpGZUVyQmN3eWttbzFBOWZmNmMteWEyZzl5Szl6VWx1ZFRYQ0xGTDRUQ2FxS2xKY2ZzcnJoS2hLVExpYkFDeGVvbzViZnZqQjZPNFh6d0xWS0ZNcXJRa2RVUkE?oc=5"
    }
   ]
  },
