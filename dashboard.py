@@ -175,26 +175,31 @@ FEAR_BREADTH, FEAR_INDEX, FEAR_MIN, FEAR_DAYS = 80, -10, 20, 20
 
 
 def market_state(K, stocks):
-    """코스피 일봉 K와 관심종목 일봉 목록으로 시장 상태를 계산한다. 네트워크·파일 접근 없음"""
-    below = {}   # 날짜 → [20일선 아래 종목 수, 전체 종목 수]
-    for S in stocks:
+    """코스피 일봉 K와 관심종목 일봉 {심볼: 일봉}으로 시장 상태를 계산한다. 네트워크·파일 접근 없음"""
+    below = {}   # 날짜 → {심볼: 20일선 아래인지}
+    for sym, S in stocks.items():
         c = S['c']
         for n in range(max(19, len(c) - 60), len(c)):
-            b = below.setdefault(S['d'][n], [0, 0])
-            b[0] += c[n] < sum(c[n - 19:n + 1]) / 20
-            b[1] += 1
+            below.setdefault(S['d'][n], {})[sym] = c[n] < sum(c[n - 19:n + 1]) / 20
     days = []
     for n in range(max(59, len(K['c']) - 40), len(K['c'])):
-        b = below.get(K['d'][n], [0, 0])
-        if b[1] >= max(FEAR_MIN, len(stocks) / 2):   # 종목 시세가 덜 들어온 날은 뺀다
+        b = below.get(K['d'][n], {})
+        if len(b) >= max(FEAR_MIN, len(stocks) / 2):   # 종목 시세가 덜 들어온 날은 뺀다
             dd = (K['c'][n] / max(K['c'][n - 59:n + 1]) - 1) * 100
-            share = b[0] / b[1] * 100
-            days.append({'기준일': K['d'][n], '코스피고점대비60일': round(dd, 1), '아래': b[0], '전체': b[1], '비율': round(share, 1),
+            share = sum(b.values()) / len(b) * 100
+            days.append({'기준일': K['d'][n], '코스피': round(K['c'][n], 2), '코스피고점대비60일': round(dd, 1), '아래': sum(b.values()), '전체': len(b), '비율': round(share, 1),
                          '지수해당': dd <= FEAR_INDEX, '비율해당': share >= FEAR_BREADTH})
     if not days:
         return None
     fear = [x['지수해당'] and x['비율해당'] for x in days]
-    return {**days[-1], '공포': fear[-1], '최근공포일수': sum(fear[-FEAR_DAYS:])}
+    now = below[days[-1]['기준일']]
+    old = below[days[-2]['기준일']] if len(days) > 1 else {}
+    return {**days[-1], '공포': fear[-1], '최근공포일수': sum(fear[-FEAR_DAYS:]),
+            '일별': [{**x, '공포': f} for x, f in zip(days, fear)][-FEAR_DAYS:],
+            '아래종목': [s for s in now if now[s]],
+            '내려감': [s for s in now if now[s] and old.get(s) is False],
+            '올라옴': [s for s in now if not now[s] and old.get(s)],
+            '빠짐': [s for s in old if s not in now]}
 
 
 # 지수와 비교: 마감 정리 때만 계산한다
@@ -288,7 +293,7 @@ def collect(slot):
         data['rules'] = watch_rules(wl)
         index_charts()
         K = SERIES.get('^KS11')
-        data['market'] = market_state(K, [SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES]) if K else None
+        data['market'] = market_state(K, {r['심볼']: SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES}) if K else None
         halted = {r['sym'] for r in data['rules'] if r.get('거래없음')}
         data['compare'] = index_compare(fetch_compare(), [SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES and r['심볼'] not in halted])
         if CHARTS:
@@ -396,14 +401,50 @@ def section_market(d):
 
     def card(name, val, hit, sub):
         v = f'<span class="hot">{val}</span>' if hit else val
-        return f'<div class="card"><div class="n">{name}</div><div class="v">{v}</div><div class="c muted">{sub}</div></div>'
+        tag, attr = ('button', ' data-m') if m.get('일별') else ('div', '')   # 예전 자료에는 세부 내용이 없다
+        return f'<{tag} class="card"{attr}><div class="n">{name}</div><div class="v">{v}</div><div class="c muted">{sub}</div></{tag}>'
     cards = (card('시장 공포', '해당' if m['공포'] else '아님', m['공포'], f'기준 2개 중 {m["지수해당"] + m["비율해당"]}개')
              + card('코스피 60일 고점', f'{m["코스피고점대비60일"]:.1f}%', m['지수해당'], f'기준 {FEAR_INDEX}% 이하')
              + card('20일선 아래 종목', f'{m["비율"]:.0f}%', m['비율해당'], f'기준 {FEAR_BREADTH}% 이상'))
     return (f'<h3>시장 상태 <span class="muted">(기준일 {E(m["기준일"])})</span></h3><div class="cards">{cards}</div>'
-            f'<p class="muted">관심종목 {m["전체"]}개 중 {m["아래"]}개가 20일선 아래입니다. 최근 {FEAR_DAYS}거래일 중 공포에 해당한 날은 {m["최근공포일수"]}일입니다.<br>'
+            f'<p class="muted">관심종목 {m["전체"]}개 중 {m["아래"]}개가 20일선 아래입니다. 최근 {FEAR_DAYS}거래일 중 공포에 해당한 날은 {m["최근공포일수"]}일입니다.{" 칸을 누르면 날짜별 값과 종목 변화를 볼 수 있습니다." if m.get("일별") else ""}<br>'
             '두 기준을 모두 채우면 공포로 표시합니다. 2021년 이후 공포 국면 12번 중 9번은 급락한 관심종목이 20거래일 뒤 평균적으로 올랐고, 3번은 더 내렸습니다. '
             '내린 3번은 공포가 길게 이어진 때였습니다. 참고 표시이며 매매 신호가 아닙니다.</p>')
+
+
+def market_detail():
+    """시장 상태 칸을 누르면 열리는 창 (마지막 마감 정리 기준)"""
+    c = load('close') or {}
+    m = c.get('market') or {}
+    if not m.get('일별'):
+        return ''
+    R = {r['sym']: r for r in c.get('rules', []) if r.get('sym')}
+    md = lambda s: f'{int(s[5:7])}/{int(s[8:])}'
+    pct = lambda x: f'{x["비율"]:.0f}%'
+
+    def names(title, syms):
+        items = ''.join(f'<div class="nr">{nm(R[s])}</div>' for s in syms if s in R)
+        return f'<h4>{title} ({len(syms)})</h4>' + (f'<div class="ng">{items}</div>' if items else '<p class="muted">없음</p>')
+    days = m['일별'][::-1]
+    out = ''
+    if len(days) > 1:
+        a, b = days[1], days[0]
+        out = (f'<h4>전 거래일과 비교</h4><table class="mk"><tr><th></th><th class="r">{md(a["기준일"])}</th><th class="r">{md(b["기준일"])}</th></tr>'
+               + ''.join(f'<tr><td>{n}</td><td class="r">{f(a)}</td><td class="r">{f(b)}</td></tr>' for n, f in (
+                   ('시장 공포', lambda x: '해당' if x['공포'] else '아님'),
+                   ('60일 고점', lambda x: f'{x["코스피고점대비60일"]:.1f}%'),
+                   ('20일선 아래', lambda x: f'{x["아래"]}/{x["전체"]}개 {pct(x)}'))) + '</table>'
+               + names('20일선 아래로 내려간 종목', m['내려감']) + names('20일선 위로 올라온 종목', m['올라옴']))
+        if m['빠짐']:
+            out += f'<p class="muted">{md(b["기준일"])} 시세가 없어 계산에서 빠진 종목: {", ".join(E(R[s]["name"]) if s in R else E(s) for s in m["빠짐"])}</p>'
+    hot = lambda t, y: f'<span class="hot">{t}</span>' if y else t
+    rows = ''.join(f'<tr><td>{md(x["기준일"])}</td><td class="r">{x["코스피"]:,.0f}</td><td class="r">{hot(f"""{x["코스피고점대비60일"]:.1f}%""", x["지수해당"])}</td>'
+                   f'<td class="r">{hot(pct(x), x["비율해당"])}</td><td class="r">{"해당" if x["공포"] else "아님"}</td></tr>' for x in days)
+    return (f'<dialog id="dlm"><div class="dh"><div><b>시장 상태</b><div class="muted">기준일 {E(m["기준일"])}</div></div><button id="mx" aria-label="닫기">✕</button></div>{out}'
+            f'<h4>최근 {len(days)}거래일</h4><table class="md"><tr><th>날짜</th><th class="r">코스피</th><th class="r">60일 고점</th><th class="r">20선 아래</th><th class="r">공포</th></tr>{rows}</table>'
+            f'<p class="muted">색칠한 값은 기준에 해당하는 날입니다 (60일 고점 {FEAR_INDEX}% 이하, 20일선 아래 {FEAR_BREADTH}% 이상). 둘 다 해당하면 공포입니다.</p>'
+            + names('지금 20일선 아래인 종목', m['아래종목'])
+            + '<p class="muted">종목을 누르면 차트가 열립니다. 참고 표시이며 매수·매도 추천이 아닙니다.</p></dialog>')
 
 
 def section_watch(d):
@@ -593,6 +634,7 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-v
 .q td:nth-child(2){width:27%}.q td:nth-child(3){width:26%}
 .k3 th:nth-child(2){width:18%}.k3 th:nth-child(3){width:25%}
 .k4 tr>:nth-child(2){width:17%}.k4 tr>:nth-child(3){width:21%}.k4 tr>:nth-child(4){width:13%}
+.mk th:nth-child(n+2){width:32%}.md td,.md th{padding:8px 6px}.md th:first-child{width:16%}.md th:last-child{width:15%}
 .t1 td{border-bottom:0;padding-bottom:3px}.t2 td{padding-top:0;letter-spacing:-.04em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .am{color:var(--am)}.hot{color:var(--am);background:var(--hot);font-weight:700;border-radius:6px;padding:2px 5px;margin:0 -5px}p .hot{margin:0}
 .join{gap:0}.join table{border-radius:0}.join table+table tr:first-child{display:none}
@@ -602,7 +644,7 @@ button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .nm{font:inherit;color:inherit;background:none;border:0;padding:6px 0;margin:-6px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--fg);width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx,#mx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
 .rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
 .xp{flex-wrap:wrap}.xp button{flex:1 1 21%}.xk{display:none}.xk.on{display:block}.xb{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -668,6 +710,8 @@ function openW(sym){const s=WY.s[sym];if(!s)return;const a=s.a,sg=v=>(v>0?'+':''
  $('wt').textContent=s.n;$('wp').textContent='판정 설명 · 기준일 '+s.d;$('ws').textContent=hit.length?'해당: '+hit.join(', '):'해당하는 기준이 없습니다.';$('wv').innerHTML=o;dw.showModal();dw.scrollTop=0;}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)openW(t.dataset.w);});
 $('wx').onclick=()=>dw.close();dw.onclick=e=>{if(e.target===dw)dw.close();};
+/* 시장 상태 세부 */
+const dm=$('dlm');if(dm){document.addEventListener('click',e=>{if(e.target.closest('[data-m]')){dm.showModal();dm.scrollTop=0;}});$('mx').onclick=()=>dm.close();dm.onclick=e=>{if(e.target===dm)dm.close();};}
 let lw=innerWidth;addEventListener('resize',()=>{if(dlg.open&&innerWidth!==lw)draw();lw=innerWidth;});
 '''
 
@@ -701,6 +745,7 @@ def build_page(latest):
 <div id="cv"></div><div id="cr" class="muted" aria-live="polite"></div></dialog>
 <dialog id="dlw"><div class="dh"><div><b id="wt"></b><div id="wp" class="muted"></div></div><button id="wx" aria-label="닫기">✕</button></div>
 <div id="ws"></div><div id="wv"></div><p class="muted">일봉 종가 기준입니다. 과거 검증에서 신호 개수는 이후 수익률과 거의 관계가 없었습니다. 매수·매도 추천이 아닙니다.</p></dialog>
+{market_detail()}
 <script type="application/json" id="wd">{why_data()}</script><script>{JS}</script></body></html>'''
 
 
