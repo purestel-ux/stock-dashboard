@@ -11,6 +11,7 @@ import bisect, csv, html, json, os, re, statistics, sys, time, datetime as dt
 import urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
+import mock
 from rules import eval_rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -277,6 +278,19 @@ def fetch_compare():
         return dict(ex.map(one, [s for _, s in COMPARE] + [FX]))
 
 
+def update_mock(K, stocks):
+    """가상 모의 투자를 마지막 마감까지 이어서 계산해 docs/data/mock.json 에 저장한다. 실패해도 전체 실행은 멈추지 않는다"""
+    now = dt.datetime.now(KST)
+    until = now.date() if now.strftime('%H%M') >= '1545' else now.date() - dt.timedelta(days=1)   # 장중 시세는 쓰지 않는다
+    try:
+        st = mock.advance(load('mock'), K, stocks, until.isoformat())
+        if st:
+            with open(os.path.join(DATA, 'mock.json'), 'w', encoding='utf-8') as f:
+                json.dump(st, f, ensure_ascii=False, indent=1)
+    except Exception as e:
+        print('모의 투자 계산 실패:', repr(e)[:120])
+
+
 def collect(slot):
     plan = PLAN[slot]
     data = {'slot': slot, 'title': SLOTS[slot], 'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'groups': {}, 'news': {}}
@@ -296,6 +310,7 @@ def collect(slot):
         data['market'] = market_state(K, {r['심볼']: SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES}) if K else None
         halted = {r['sym'] for r in data['rules'] if r.get('거래없음')}
         data['compare'] = index_compare(fetch_compare(), [SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES and r['심볼'] not in halted])
+        update_mock(K, {r['심볼']: SERIES[r['심볼']] for r in wl if r['심볼'] in SERIES})
         if CHARTS:
             with open(os.path.join(DATA, 'charts.json'), 'w', encoding='utf-8') as f:
                 json.dump(CHARTS, f, ensure_ascii=False, separators=(',', ':'))
@@ -539,6 +554,71 @@ def c_ma20(r):
     return '<span class="am">아래</span>' if r['이탈20일선'] else '위'
 
 
+MOCK_NAME = {'A': 'A 기본형', 'B': 'B 공격형'}
+
+
+def rate(v):
+    """수익률 표시. 소수 첫째 자리"""
+    v = round(v, 1)
+    return f'<span class="{"up" if v > 0 else "down" if v < 0 else "flat"}">{"▲" if v > 0 else "▼" if v < 0 else ""}{abs(v):.1f}%</span>'
+
+
+def mock_plan(st, p, names):
+    """다음 거래일에 할 일 한 줄"""
+    P = st['plans'][p]
+    o = P['orders']
+    w = [f'매도 {", ".join(names.get(s, s) for s in o["sell"])}'] if o['sell'] else []
+    w += [f'매수 {", ".join(names.get(s, s) for s in o["buy"])}'] if o['buy'] else []
+    if w:
+        return ' / '.join(w)
+    if mock.PLANS[p] and not st['market']['on']:
+        return '매수 없음 (코스피가 60일선 아래)'
+    return '없음 (그대로 보유)' if P['hold'] else '없음 (현금 보유)'
+
+
+def section_mock():
+    st = load('mock')
+    if not st:
+        return ''
+    names = {x['sym']: x['name'] for x in (load('close') or {}).get('rules', [])}
+    a, z = st['hist'][0], st['hist'][-1]
+
+    def card(name, k, sub):
+        return f'<button class="card" data-v><div class="n">{name}</div><div class="v">{rate((z[k] / a[k] - 1) * 100)}</div><div class="c muted">{sub}</div></button>'
+    cards = ''.join(card(MOCK_NAME[p], p, f'{z[p] / 1e4:,.0f}만 원') for p in mock.PLANS) + card('코스피', 'K', f'{z["K"]:,.0f}')
+    return (f'<h3>모의 투자 <span class="muted">(가상 1,000만 원, 기준일 {E(z["d"])})</span></h3><div class="cards">{cards}</div>'
+            f'<p class="muted">다음 거래일 할 일<br>{"<br>".join(f"{MOCK_NAME[p]}: {E(mock_plan(st, p, names))}" for p in mock.PLANS)}<br>'
+            '칸을 누르면 보유 종목과 거래 내역을 볼 수 있습니다. 규칙대로 계산한 가상 매매이며 매수·매도 추천이 아닙니다.</p>')
+
+
+def mock_detail():
+    """모의 투자 칸을 누르면 열리는 창"""
+    st = load('mock')
+    if not st:
+        return ''
+    names = {x['sym']: x['name'] for x in (load('close') or {}).get('rules', [])}
+    md = lambda s: f'{int(s[5:7])}/{int(s[8:])}'
+    link = lambda s: f'<button class="nm" data-s="{E(s)}">{E(names.get(s, s))}</button>'
+    z, out = st['hist'][-1], ''
+    for p in mock.PLANS:
+        P = st['plans'][p]
+        rows = ''.join(f'<tr><td>{link(s)}</td><td class="r">{h["q"]:,}주</td><td class="r">{h["c"]:,.0f}</td><td class="r">{rate((h["q"] * h["c"] / h["amt"] - 1) * 100)}</td></tr>' for s, h in P['hold'].items())
+        out += (f'<h4>{MOCK_NAME[p]}: {z[p]:,}원 (현금 {P["cash"]:,}원)</h4>'
+                + (f'<table class="mh"><tr><th>보유 종목</th><th class="r">수량</th><th class="r">종가</th><th class="r">수익률</th></tr>{rows}</table>' if rows else '<p class="muted">보유 종목 없음</p>')
+                + f'<p class="muted">다음 거래일: {E(mock_plan(st, p, names))}</p>')
+    tr = sorted(((t['d'], p, t) for p, P in st['plans'].items() for t in P['trades']), key=lambda x: x[0], reverse=True)[:20]
+    rows = ''.join(f'<tr><td>{md(d)} {p}</td><td>{link(t["s"])}</td><td class="r">{t["side"]} {t["q"]:,}주</td><td class="r">{t["p"]:,.0f}</td></tr>'
+                   + (f'<tr class="t2"><td colspan="4" class="muted">{E(t["why"])}, 손익 {t["pl"]:+,}원</td></tr>' if t['side'] == '매도' else '') for d, p, t in tr)
+    out += '<h4>최근 거래 (20건까지)</h4>' + (f'<table class="mt"><tr><th>날짜</th><th>종목</th><th class="r">거래</th><th class="r">가격</th></tr>{rows}</table>' if rows else '<p class="muted">아직 거래가 없습니다.</p>')
+    a = st['hist'][0]
+    rows = ''.join(f'<tr><td>{md(x["d"])}</td>' + ''.join(f'<td class="r">{rate((x[k] / a[k] - 1) * 100)}</td>' for k in ('A', 'B', 'K')) + '</tr>' for x in st['hist'][::-1][:20])
+    out += f'<h4>날짜별 누적 수익률 (최근 20거래일)</h4><table><tr><th>날짜</th><th class="r">A</th><th class="r">B</th><th class="r">코스피</th></tr>{rows}</table>'
+    return (f'<dialog id="dlv"><div class="dh"><div><b>모의 투자</b><div class="muted">가상 1,000만 원, 기준일 {E(z["d"])}</div></div><button id="vx" aria-label="닫기">✕</button></div>{out}'
+            f'<h4>규칙</h4><p class="muted">20일선 위인 관심종목 중 최근 {mock.LOOK}거래일에 가장 많이 오른 {mock.COUNT}개를 자산의 20%씩 삽니다. {mock.EVERY}거래일마다 순위를 다시 매기고, 종가가 20일선 아래로 내려가면 정리합니다. '
+            '종가로 판단하고 다음 거래일 시가에 사고판 것으로 계산합니다.<br>A는 코스피가 60일선 위일 때만 투자하고, B는 항상 투자합니다.<br>'
+            '수수료 0.015%와 거래세 0.2%를 뺐고, 배당은 넣지 않았습니다. 많이 오른 종목을 사는 방식이라 크게 빠질 수 있습니다. 실제 주문이 아니며 매수·매도 추천이 아닙니다.</p></dialog>')
+
+
 def section_rules(d, full):
     rs = [r for r in d.get('rules', []) if 'error' not in r]
     if not rs:
@@ -608,7 +688,7 @@ def render_slot(d):
         return '<p class="muted">아직 이 시간대 자료가 없어요.</p>'
     full = d['slot'] == 'close'
     return (f'<p class="muted">갱신 {E(d["updated"])} (한국 시간)</p>'
-            + section_groups(d) + section_market(d) + section_watch(d) + section_rank(d) + section_compare(d) + section_rules(d, full) + section_news(d))
+            + section_groups(d) + section_market(d) + section_watch(d) + section_rank(d) + section_compare(d) + section_mock() + section_rules(d, full) + section_news(d))
 
 
 # 기준 화면: 갤럭시 폴드 6. 접은 화면(폭 약 370px)이 기본이고, 600px 이상이면 펼친 화면(폭 약 700px) 배치.
@@ -635,6 +715,7 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-v
 .k3 th:nth-child(2){width:18%}.k3 th:nth-child(3){width:25%}
 .k4 tr>:nth-child(2){width:17%}.k4 tr>:nth-child(3){width:21%}.k4 tr>:nth-child(4){width:13%}
 .mk th:nth-child(n+2){width:32%}.md td,.md th{padding:8px 6px}.md th:first-child{width:16%}.md th:last-child{width:15%}
+.mh th:nth-child(2){width:20%}.mh th:nth-child(n+3){width:23%}.mt th:first-child{width:20%}.mt th:nth-child(3){width:28%}.mt th:last-child{width:22%}.mh td,.mt td{font-size:14px;padding-left:6px;padding-right:6px}
 .t1 td{border-bottom:0;padding-bottom:3px}.t2 td{padding-top:0;letter-spacing:-.04em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .am{color:var(--am)}.hot{color:var(--am);background:var(--hot);font-weight:700;border-radius:6px;padding:2px 5px;margin:0 -5px}p .hot{margin:0}
 .join{gap:0}.join table{border-radius:0}.join table+table tr:first-child{display:none}
@@ -644,7 +725,7 @@ button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .nm{font:inherit;color:inherit;background:none;border:0;padding:6px 0;margin:-6px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--fg);width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx,#mx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.dh{display:flex;justify-content:space-between;align-items:flex-start}.dh b{font-size:19px}#cp{font-size:16px;font-variant-numeric:tabular-nums}#cx,#wx,#mx,#vx{width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
 .rk{display:none}.rk.on{display:block}.q2 td:nth-child(2){width:32%}
 .rg{display:flex;gap:6px;margin:10px 0}.rg button{flex:1;min-height:42px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);cursor:pointer}.rg button.on{background:var(--fg);color:var(--bg)}
 .xp{flex-wrap:wrap}.xp button{flex:1 1 21%}.xk{display:none}.xk.on{display:block}.xb{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -712,6 +793,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)
 $('wx').onclick=()=>dw.close();dw.onclick=e=>{if(e.target===dw)dw.close();};
 /* 시장 상태 세부 */
 const dm=$('dlm');if(dm){document.addEventListener('click',e=>{if(e.target.closest('[data-m]')){dm.showModal();dm.scrollTop=0;}});$('mx').onclick=()=>dm.close();dm.onclick=e=>{if(e.target===dm)dm.close();};}
+/* 모의 투자 세부 */
+const dv=$('dlv');if(dv){document.addEventListener('click',e=>{if(e.target.closest('[data-v]')){dv.showModal();dv.scrollTop=0;}});$('vx').onclick=()=>dv.close();dv.onclick=e=>{if(e.target===dv)dv.close();};}
 let lw=innerWidth;addEventListener('resize',()=>{if(dlg.open&&innerWidth!==lw)draw();lw=innerWidth;});
 '''
 
@@ -746,6 +829,7 @@ def build_page(latest):
 <dialog id="dlw"><div class="dh"><div><b id="wt"></b><div id="wp" class="muted"></div></div><button id="wx" aria-label="닫기">✕</button></div>
 <div id="ws"></div><div id="wv"></div><p class="muted">일봉 종가 기준입니다. 과거 검증에서 신호 개수는 이후 수익률과 거의 관계가 없었습니다. 매수·매도 추천이 아닙니다.</p></dialog>
 {market_detail()}
+{mock_detail()}
 <script type="application/json" id="wd">{why_data()}</script><script>{JS}</script></body></html>'''
 
 
