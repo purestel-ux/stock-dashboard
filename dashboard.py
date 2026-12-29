@@ -554,7 +554,7 @@ def c_ma20(r):
     return '<span class="am">아래</span>' if r['이탈20일선'] else '위'
 
 
-MOCK_NAME = {'A': 'A 기본형', 'B': 'B 공격형'}
+MOCK_NAME = {'A': 'A 기본형', 'B': 'B 공격형', 'C': 'C 신고가형'}
 
 
 def rate(v):
@@ -573,6 +573,8 @@ def mock_plan(st, p, names):
         return ' / '.join(w)
     if mock.PLANS[p] and not st['market']['on']:
         return '매수 없음 (코스피가 60일선 아래)'
+    if p == 'C' and len(P['hold']) < mock.COUNT:
+        return '매수 없음 (새로 신고가인 종목 없음)'
     return '없음 (그대로 보유)' if P['hold'] else '없음 (현금 보유)'
 
 
@@ -586,7 +588,7 @@ def section_mock():
     def card(name, k, sub):
         return f'<button class="card" data-v><div class="n">{name}</div><div class="v">{rate((z[k] / a[k] - 1) * 100)}</div><div class="c muted">{sub}</div></button>'
     cards = ''.join(card(MOCK_NAME[p], p, f'{z[p] / 1e4:,.0f}만 원') for p in mock.PLANS) + card('코스피', 'K', f'{z["K"]:,.0f}')
-    return (f'<h3>모의 투자 <span class="muted">(가상 1,000만 원, 기준일 {E(z["d"])})</span></h3><div class="cards">{cards}</div>'
+    return (f'<h3>모의 투자 <span class="muted">(가상 1,000만 원, 기준일 {E(z["d"])})</span></h3><div class="cards c4">{cards}</div>'
             f'<p class="muted">다음 거래일 할 일<br>{"<br>".join(f"{MOCK_NAME[p]}: {E(mock_plan(st, p, names))}" for p in mock.PLANS)}<br>'
             '칸을 누르면 보유 종목과 거래 내역을 볼 수 있습니다. 규칙대로 계산한 가상 매매이며 매수·매도 추천이 아닙니다.</p>')
 
@@ -611,11 +613,13 @@ def mock_detail():
                    + (f'<tr class="t2"><td colspan="4" class="muted">{E(t["why"])}, 손익 {t["pl"]:+,}원</td></tr>' if t['side'] == '매도' else '') for d, p, t in tr)
     out += '<h4>최근 거래 (20건까지)</h4>' + (f'<table class="mt"><tr><th>날짜</th><th>종목</th><th class="r">거래</th><th class="r">가격</th></tr>{rows}</table>' if rows else '<p class="muted">아직 거래가 없습니다.</p>')
     a = st['hist'][0]
-    rows = ''.join(f'<tr><td>{md(x["d"])}</td>' + ''.join(f'<td class="r">{rate((x[k] / a[k] - 1) * 100)}</td>' for k in ('A', 'B', 'K')) + '</tr>' for x in st['hist'][::-1][:20])
-    out += f'<h4>날짜별 누적 수익률 (최근 20거래일)</h4><table><tr><th>날짜</th><th class="r">A</th><th class="r">B</th><th class="r">코스피</th></tr>{rows}</table>'
+    rows = ''.join(f'<tr><td>{md(x["d"])}</td>' + ''.join(f'<td class="r">{rate((x[k] / a[k] - 1) * 100)}</td>' for k in (*mock.PLANS, 'K')) + '</tr>' for x in st['hist'][::-1][:20])
+    out += f'<h4>날짜별 누적 수익률 (최근 20거래일)</h4><table class="mv"><tr><th>날짜</th>{"".join(f"<th class=r>{p}</th>" for p in mock.PLANS)}<th class="r">코스피</th></tr>{rows}</table>'
     return (f'<dialog id="dlv"><div class="dh"><div><b>모의 투자</b><div class="muted">가상 1,000만 원, 기준일 {E(z["d"])}</div></div><button id="vx" aria-label="닫기">✕</button></div>{out}'
-            f'<h4>규칙</h4><p class="muted">20일선 위인 관심종목 중 최근 {mock.LOOK}거래일에 가장 많이 오른 {mock.COUNT}개를 자산의 20%씩 삽니다. {mock.EVERY}거래일마다 순위를 다시 매기고, 종가가 20일선 아래로 내려가면 정리합니다. '
-            '종가로 판단하고 다음 거래일 시가에 사고판 것으로 계산합니다.<br>A는 코스피가 60일선 위일 때만 투자하고, B는 항상 투자합니다.<br>'
+            f'<h4>규칙</h4><p class="muted">A·B: 20일선 위인 관심종목 중 최근 {mock.LOOK}거래일에 가장 많이 오른 {mock.COUNT}개를 사고, {mock.EVERY}거래일마다 순위를 다시 매깁니다.<br>'
+            f'C: 종가가 직전 1년 최고 종가를 넘은 종목을 삽니다. 빈자리가 있으면 날마다 확인합니다.<br>'
+            f'공통: {mock.COUNT}종목까지 자산의 20%씩 사고, 종가가 20일선 아래로 내려가면 정리합니다. 종가로 판단하고 다음 거래일 시가에 사고판 것으로 계산합니다.<br>'
+            'A와 C는 코스피가 60일선 위일 때만 투자하고, B는 항상 투자합니다.<br>'
             '수수료 0.015%와 거래세 0.2%를 뺐고, 배당은 넣지 않았습니다. 많이 오른 종목을 사는 방식이라 크게 빠질 수 있습니다. 실제 주문이 아니며 매수·매도 추천이 아닙니다.</p></dialog>')
 
 
@@ -706,6 +710,7 @@ h1{font-size:19px;margin:2px 0}h3{font-size:17px;margin:24px 0 8px}h4{font-size:
 .pane{display:none}.pane.on{display:block}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 8px;min-width:0}.card .n{font-size:12px;color:var(--mut);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.card .c{font-size:13px}
+.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mut)}.muted{color:var(--mut);font-size:12.5px}
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden;table-layout:fixed}
@@ -714,7 +719,7 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-v
 .q td:nth-child(2){width:27%}.q td:nth-child(3){width:26%}
 .k3 th:nth-child(2){width:18%}.k3 th:nth-child(3){width:25%}
 .k4 tr>:nth-child(2){width:17%}.k4 tr>:nth-child(3){width:21%}.k4 tr>:nth-child(4){width:13%}
-.mk th:nth-child(n+2){width:32%}.md td,.md th{padding:8px 6px}.md th:first-child{width:16%}.md th:last-child{width:15%}
+.mk th:nth-child(n+2){width:32%}.md td,.md th{padding:8px 6px}.md th:first-child{width:16%}.md th:last-child{width:15%}.mv th:first-child{width:16%}.mv td,.mv th{padding:8px 4px}.mv td{font-size:14px;letter-spacing:-.02em}
 .mh th:nth-child(2){width:20%}.mh th:nth-child(n+3){width:23%}.mt th:first-child{width:20%}.mt th:nth-child(3){width:28%}.mt th:last-child{width:22%}.mh td,.mt td{font-size:14px;padding-left:6px;padding-right:6px}
 .t1 td{border-bottom:0;padding-bottom:3px}.t2 td{padding-top:0;letter-spacing:-.04em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .am{color:var(--am)}.hot{color:var(--am);background:var(--hot);font-weight:700;border-radius:6px;padding:2px 5px;margin:0 -5px}p .hot{margin:0}
@@ -741,7 +746,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog{max-width:640px;margin:auto;border-radius:20px;padding:20px}
 main{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}h1{font-size:22px}
 .tabs{gap:8px;margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}.tabs button{min-height:46px}.tabs b,.tabs span{display:inline;font-size:15px}.tabs b{margin-right:5px}
-.cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.card{padding:11px 12px}.card .n{font-size:13px}.card .v{font-size:20px}
+.cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:11px 12px}.card .n{font-size:13px}.card .v{font-size:20px}
 .ng{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ng .nr{font-size:14px}
 .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 table{font-size:14px}.join table{border-radius:12px}.join table+table tr:first-child{display:table-row}
