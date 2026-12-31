@@ -1,152 +1,152 @@
 {
  "slot": "morning",
  "title": "07:30 장전 브리핑",
- "updated": "2026-12-31 07:30",
+ "updated": "2027-01-01 07:30",
  "groups": {
   "해외 증시": [
    {
     "name": "S&P 500",
     "sym": "^GSPC",
-    "price": 7331.44,
-    "chg": -0.8380434328205233,
-    "time": "12-31 06:31"
+    "price": 7265.61,
+    "chg": -0.8979128511229839,
+    "time": "01-01 06:30"
    },
    {
     "name": "나스닥",
     "sym": "^IXIC",
-    "price": 24729.818,
-    "chg": -0.8281574613345333,
-    "time": "12-31 07:15"
+    "price": 24493.168,
+    "chg": -0.956951201058176,
+    "time": "01-01 07:15"
    },
    {
     "name": "다우",
     "sym": "^DJI",
-    "price": 49962.51,
-    "chg": -0.9779450992244865,
-    "time": "12-31 06:32"
+    "price": 49520.78,
+    "chg": -0.8841263250266684,
+    "time": "01-01 06:30"
    },
    {
     "name": "필라델피아 반도체",
     "sym": "^SOX",
-    "price": 9491.351,
-    "chg": -1.4888612902751674,
-    "time": "12-31 07:15"
+    "price": 9339.921,
+    "chg": -1.5954381158336806,
+    "time": "01-01 07:15"
    },
    {
     "name": "VIX",
     "sym": "^VIX",
-    "price": 16.82,
-    "chg": 8.16720124557837,
-    "time": "12-31 06:15"
+    "price": 17.69,
+    "chg": 5.172415701312372,
+    "time": "01-01 06:15"
    }
   ],
   "미국 주요 종목": [
    {
     "name": "엔비디아",
     "sym": "NVDA",
-    "price": 136.67,
-    "chg": -2.4552141855443077,
-    "time": "12-31 06:00"
+    "price": 134.85,
+    "chg": -1.3316735152769321,
+    "time": "01-01 06:00"
    },
    {
     "name": "마이크론",
     "sym": "MU",
-    "price": 698.22,
-    "chg": -1.9835721303022358,
-    "time": "12-31 06:00"
+    "price": 680.03,
+    "chg": -2.605191983381294,
+    "time": "01-01 06:00"
    },
    {
     "name": "브로드컴",
     "sym": "AVGO",
-    "price": 393.69,
-    "chg": -1.0779463460227623,
-    "time": "12-31 06:00"
+    "price": 386.85,
+    "chg": -1.7374082143282843,
+    "time": "01-01 06:00"
    },
    {
     "name": "TSMC",
     "sym": "TSM",
-    "price": 341.38,
-    "chg": -0.35319079681976895,
-    "time": "12-31 06:00"
+    "price": 339.09,
+    "chg": -0.6708081463642324,
+    "time": "01-01 06:00"
    },
    {
     "name": "ASE",
     "sym": "ASX",
-    "price": 30.63,
-    "chg": -0.7131292666105571,
-    "time": "12-31 06:00"
+    "price": 30.53,
+    "chg": -0.3264745788654433,
+    "time": "01-01 06:00"
    },
    {
     "name": "AMD",
     "sym": "AMD",
-    "price": 473.05,
-    "chg": -0.8176983137046956,
-    "time": "12-31 06:00"
+    "price": 466.37,
+    "chg": -1.412110340417605,
+    "time": "01-01 06:00"
    },
    {
     "name": "테슬라",
     "sym": "TSLA",
-    "price": 387.54,
-    "chg": 0.8588407894795314,
-    "time": "12-31 06:00"
+    "price": 389.99,
+    "chg": 0.6321905870511291,
+    "time": "01-01 06:00"
    },
    {
     "name": "애플",
     "sym": "AAPL",
-    "price": 339.98,
-    "chg": -0.9959213620473473,
-    "time": "12-31 06:00"
+    "price": 337.33,
+    "chg": -0.7794608214289123,
+    "time": "01-01 06:00"
    },
    {
     "name": "마이크로소프트",
     "sym": "MSFT",
-    "price": 462.17,
-    "chg": 0.07145411067168705,
-    "time": "12-31 06:00"
+    "price": 457.31,
+    "chg": -1.0515639886909955,
+    "time": "01-01 06:00"
    },
    {
     "name": "알파벳",
     "sym": "GOOGL",
-    "price": 282.05,
-    "chg": -1.2257005577273272,
-    "time": "12-31 06:00"
+    "price": 281.25,
+    "chg": -0.2836333372068678,
+    "time": "01-01 06:00"
    }
   ],
   "환율·금리·원자재": [
    {
     "name": "원/달러",
     "sym": "KRW=X",
-    "price": 1334.98,
-    "chg": -0.16153990044232014,
-    "time": "12-31 07:30"
+    "price": 1330.56,
+    "chg": 0.0007478991026044213,
+    "time": "01-01 07:30"
    },
    {
     "name": "미국 10년물",
     "sym": "^TNX",
-    "price": 5.056,
-    "chg": -0.1579804402607965,
-    "time": "12-31 04:59"
+    "price": 5.2,
+    "chg": 2.8480965323584906,
+    "time": "01-01 04:59"
    },
    {
     "name": "WTI",
     "sym": "CL=F",
-    "price": 77.43,
-    "chg": -1.9004184712734795,
-    "time": "12-31 06:59"
+    "price": 80.64,
+    "chg": 5.605027966786347,
+    "time": "01-01 06:59"
    },
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3537.0,
-    "chg": -0.7631432451743358,
-    "time": "12-31 06:59"
+    "price": 3588.9,
+    "chg": 1.5649734213112998,
+    "time": "01-01 06:59"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 49603.48,
-    "chg": 3.2694175270492343,
-    "time": "12-31 07:30"
+    "price": 49509.69,
+    "chg": -0.8580867916440416,
+    "time": "01-01 07:30"
    }
   ],
   "국내 증시": [
@@ -169,116 +169,116 @@
  "news": {
   "미국 증시 마감": [
    {
-    "title": "미국증시 마감 1시간 前...4대지수 & 반도체주 '뚝', 보안주 '활짝'",
-    "source": "초이스경제",
-    "time": "12-31 05:42",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBrM2E5Z0p3eExxazJBWDNOUnhITWxGNUtyWXpQMmpVSkxoemgydHVDN3R3eExLNU5EVU1jbHkzS3ZsRzhsN3R1Q2I3U1RsQmNwSmlHYURIVXN5VXFCNFdxZHhwcnBzclBaRHdlN2tGUFPSAXNBVV95cUxORkFaWHctRVpxU3FnUlZWUjVBbmlTZ0NaNnFCSWxYLXJXdERlcDVRTm9TUXh4UDJDMTBHUjRraEVLUDU3c0stUzB1dU9ydVBnTkVnWWo1Vmszbk95dzRDQWd0UFFVX0hPUFpwanhJX3o2ZmV3?oc=5"
+    "title": "뉴욕증시, 나흘 연속 하락 마감…나스닥 1.0%↓",
+    "source": "연합뉴스",
+    "time": "01-01 06:15",
+    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1tMTV0VjJYWVllenFULWZfSUNvd1lVOGpNMUstRFB1VlFmZVFuVmY3c2hWLU5pRzEzblF6Q1puWkdnN0FhaGtwOTdxc195RGpad1JWa2VBeFJydGvSAWBBVV95cUxOWE9PNFllc2FHZFE5N3lZR0xNU2gyRkNMMjNkV0o4WWFicFpqMnI4SU1kOUNYdHQySUY4YnBXMGFkVTFrTDV1TGIwNzZfa3BRY0ZGZmg3SUZvSTRBcnhOVy0?oc=5"
    },
    {
-    "title": "[서울데이터랩] 미국 증시, 연말 차익실현에 일제 하락…반도체 약세에 나스닥 0.83%↓",
-    "source": "서울신문",
-    "time": "12-31 06:16",
-    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5lSkR4cFpPRU04TDcwcmRLSkNfZWRGLVhDcnBDYnp4ZW1zbEVrcFRHWTZ6U2d1OTB3dEM3ajNXUW5NVzBCWWVtZ2tYSThNc3ljSUpDT0VUNXhUSnd0YU1SeU83T005SWNHYkQ5UUF6QQ?oc=5"
+    "title": "뉴욕증시, 4일 연속 하락 마감…2022년 이후 최저 상승률",
+    "source": "파이낸셜뉴스",
+    "time": "01-01 06:52",
+    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9pdGpxM2tpRVdOd3IxaHgzZGNGQ3lZZjFxRng4ODNFQkRPU201TjVmYTZ3RDItZGtZeGdQMkxqQUdyM0JCR3hfcGJxVDdKUHljdDQ4TWRSTmt0QQ?oc=5"
    },
    {
-    "title": "[도쿄증시-마감] 올해 마지막 거래일 상승…연간 포인트 상승폭 역대 최대",
-    "source": "연합인포맥스",
-    "time": "12-30 17:54",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1Pby1GRUZ0Z1hEeV9Xb2w2VUpZQU1HRXB4eldQQlB1NFFoekNXTGttRi1JQ25rNmlqQXNzVmlQR09FUXduZ3RPWHZ0X3A3R01vNUJzSjJ0THZ2Ynh3Zk5rOXB2Tnd5QUVBWjcwb3lSMWM?oc=5"
+    "title": "트럼프, 이란 재공습 검토에 유가 6% 급등…뉴욕증시 하락세 [월가 업&다운]",
+    "source": "한국경제",
+    "time": "01-01 00:01",
+    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFAzY0tXYWhocmoxNG4tclNLMWd1NndMaDY3SUEySUFPNnFNMENvVUtreWhvZ1dMNmFmc1VJR1NOLW4yeGdZVWtRV2tMV1RvTkVaMUg5N3J5a21yUQ?oc=5"
    },
    {
-    "title": "국채 금리 상승에 뉴욕증시 하락, 구글 AI 코드 탈취",
+    "title": "유럽 증시 소폭 상승…4년 연속 연간 상승 마감",
+    "source": "Investing.com 한국어",
+    "time": "12-31 17:18",
+    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBkV3FodjR0UjJEdmtXY2RaQ3JsbGlrZGU0SUxZTHNqY0ZYREZvSE9taGJpRHJ0NldGYzltS3I1VGdFRk1KcldkMEZRZ3Fva2NWQU5RVFZSb24yZTd5SXVqUkFNT0prNExCaU1LSEs5b0c?oc=5"
+   },
+   {
+    "title": "2026년 뉴욕증시는 산타 슬럼프?…마지막 날도 4일째 하락 마감",
+    "source": "뉴시스",
+    "time": "01-01 06:39",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBIZGRhM2p1X0NmaHFGTGYtdHFjMS1oemF2Y3djMXRSWWs4WTJCRDFpUUxXSDlTaHA5bkZVMXJoV3ljVFZnTGpjaVJjdkxWNk5iQk1SaGZidldOMXJxS3RwYtIBeEFVX3lxTFBhekVhTkNBMTRqallCM1lkRXhLUmcwSmZmT1NYSjBNWUpfTWtHeTRsSGQtMmJBMVU5UzdIMHFRbHhLaFc3cVVpMkZ2eTJDenJVSmRQaEV0bUdzZC0ySzR5THd4cTJSY3NKUkptMmViUkh0ZGg4RHNDdA?oc=5"
+   },
+   {
+    "title": "긴축 우려에 뉴욕증시 하락… 스페이스X는 AI 무단 활용 논란",
     "source": "네이버페이 머니스토리",
-    "time": "12-30 09:24",
-    "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBZdFUzbG9CWFJ5RjFYWkJKelFha0lvVFhmb1FqSnVvaWZEWlBwekZWWkQwZWRQVHZ0dDRUcHJ4UnFrcFdHM3QxYlFzUUl2aUZSb3J1QWRsU1g?oc=5"
-   },
-   {
-    "title": "[1230마감체크] 코스피, 반도체주 부진에 1.16% 하락... 연간 22.87% 상승 마감",
-    "source": "인포스탁데일리",
-    "time": "12-30 16:55",
-    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9Edk5jZmhnU294dW1rV00yWVlrZzduaTNzdDk1bmhScnBNTmx3WkVFMnJKcENRSV81cHdhTE9uZkRZNnlzNG8tTTl1bUhVelZvNEZwQldYeEJqWTluRFNmTGFzZzdsbW9oM3JITnB3NFdYWFp3elE?oc=5"
-   },
-   {
-    "title": "올해 9000 찍었던 코스피, 5177.80 하락 마감",
-    "source": "전자신문",
-    "time": "12-30 16:22",
-    "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5HYTFjQlhwMGNheDRLNnZ6V1dzUnJzcHEwWjZ1Q19yYzl1a3NrY25RREh3QmgzWTNCeHJPUk5BMzJoZzdYdkFSeVltdjNSUQ?oc=5"
+    "time": "12-31 09:14",
+    "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBuSHBmMUVoQmJ4ekRDYVhfR19tU2NwS2VlaU5xV3hfbEJycnBuNjlyS0pCcEZLdWx2NmhtZ01sWFNvazE1RV9WdUIyeVhuX25EanZsYkpBLV8?oc=5"
    }
   ],
   "반도체 주가": [
    {
-    "title": "[2027 증시 전망] ③ 삼전닉스 합산 영업익 1천조 기대…주가 전망은 극과극",
+    "title": "美 반도체지수 작년 32%↑ 마감…4분기엔 26% 급락",
     "source": "연합뉴스",
-    "time": "12-31 07:02",
-    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFAyRm1qeTV0eFJuOHZmY3ExSVg5MDRUME9uUU9scFU5a21sMDBYeTVzX2ZWdEJRTzViX2pnblZ1cTJ1MlZyX3RtY0QxUHg2S0hCdDdTdU5kSGExU3PSAWBBVV95cUxQRHl5cENkUU5WSG54WVZVWnJxdnlVbFUzbnJEbDlVRXEwZEdlVlJXRGVlMVRaVEIwVW9RLUwzcHVsNTRpSUFhdUlWMl82YVZsQnpXeGFCUGpuZTZoRkk3WWY?oc=5"
+    "time": "01-01 06:35",
+    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBZdEVEVUppZmZTM3VyeTJGNFhqYWhSdmNOVnZxZDNGRVdaOXVDbk1LQS0tRXgtcFBLNENSejUwRXVBdEVsTmJnaVpqSXRkRW05ZWZvbkUxT1lmRzjSAWBBVV95cUxOMTU5bkVTOHl4am1ONHF4ZUpKTWg5Wi1Yd29KYzUxU3RnMW5WMnhIaUFERHF5WmpMdWtUbFdvcFZMb3RpYnl3QlUwZ1pNX3lCSzdLaXBpb2FrQ0hFV19VNm0?oc=5"
    },
    {
-    "title": "미국 반도체 수출통제법 발효 앞두고…뉴욕증시 반도체주 일제히 하락",
-    "source": "전남일보|진일보",
-    "time": "12-31 07:08",
-    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBNS3dnT01Ec2FIdldNT1FGc2w0QWRmRWRMVGJ4Wi1WUnNBbjRsc2FaWWg0aFoyVWVpc3dMVHhGellUT21vNW1CemJ6MUpCNHVSTTBrNHZGeUJMNmJwRkVSVHE5VGxySmFVcDNrLWJkZw?oc=5"
+    "title": "AMD, AI 반도체 경쟁 속 기업가치 재평가…엔비디아와 엇갈린 주가 흐름",
+    "source": "제민일보",
+    "time": "01-01 06:20",
+    "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1ydUJDOWlXVjBBeDJTenFwNGZRYTlwSkoxTkg4c0tCeUk1N2J4Z2RCWkJqUlhzMWdMTjVpU2pPYlJEeFllV0pFV0V0VFlMLVExUjQzWEVXcU9EaEJwSEVQT1FlalZUcm8?oc=5"
    },
    {
-    "title": "상반기 반도체, 하반기 바이오·SW…일본 증시 4년째 상승",
-    "source": "경북매일",
-    "time": "12-31 05:56",
-    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5SUTYwcGoyMjBGM0xaWExkWWduQTFiTEpFT25OS21QYjRTblpuOGNtTW1HM1dCclRod1NHYm1iS04wdEljZ24wUGdZbnBVMzhKbldvekRFOFJkZw?oc=5"
+    "title": "’대중국 수출통제법 코 앞’ 미 반도체 향방은…30일 주가 일제히 하락",
+    "source": "연합뉴스TV",
+    "time": "12-31 13:17",
+    "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5WZXVVVFJETTJzNmJIOHRleG5IQmxLaFA1WTh6bzZYYzFVVVR3N0t4ZU9pelp3ejRMcmlCUVlaNjlDcE94VThSWFBlSlVDOExaeVBEbl9jNnNZcXZ1S1hEN0FiX01IQk0?oc=5"
    },
    {
-    "title": "반도체 독주한 2026년 증시…새해엔 주도주 바뀔까",
-    "source": "뉴스투데이",
-    "time": "12-31 04:22",
-    "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE95Q1V0Qk4yX0JRd05BeC1tbDU4enJIblY2d1NwMFN1UEpDbjB4OEtqRkl2R2R6a0JRbVFUazBJMHpnM1d3WENqNWt5SHJoTDF3WjVtb0hSWVVxRGVHNEE?oc=5"
+    "title": "[美특징주]AMD, 中 반도체 수출규제 부담 지속…주가 2%↓",
+    "source": "이데일리",
+    "time": "01-01 05:08",
+    "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNcEk4U2NwYk9XQVZVMjh5NmZRV2RHZ2FpZEttN0x3OGR0d0QwakJVRkkwLW8wc0wwbmRrS0ZwWFVWZUI0U2t0cTcxN2c4THpwbV9NcW16M1N6UWp2VkJybnpqX2dDRktFYk15VDVrd2xDM2g0bHQtb2MtWU9IQTE0bQ?oc=5"
    },
    {
-    "title": "연준 회의록 발표를 앞두고 초대형주와 반도체주가 등락을 거듭하며 월가는 보합세를 보였다",
-    "source": "TradingView",
-    "time": "12-31 00:53",
-    "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9DQl9HYzlHRUN3TTd5em56TElfenVMQi1DYTNUNFNpbzJZbWZ6TEk3SjVoOF9qYy03SV9ZODhtVjZNUEZDZzdDTmVuNF9EQS12aFN1bWIxdmJORFlFaWRWMFI3QVlzZkNaUmNCYkJhUWw4TnoxSjYzeg?oc=5"
+    "title": "엔비디아 27% 하락·마이크론 138% 급등… AI 반도체 승자 갈렸다",
+    "source": "핀포인트뉴스",
+    "time": "01-01 07:15",
+    "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5oYTNIcExDWTI3OUdOQjRka0xsdFlsMnNEOFJrbklrTEVkOGtBUU92bVRLYUhsQ0hlY0J3YWE3dlJodWx6c3Y0dHZaOEQxSFpnRDhaN1ZlQ1o5R1AtakJaNzlSVDRWUE5WOGVhNlNDVnpRSnM?oc=5"
    },
    {
-    "title": "코스피, 2년째 G20 주가 상승률 1위…반도체 파워에 22.9% 올라",
-    "source": "연합인포맥스",
-    "time": "12-30 17:23",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE42QUVhRlJKRGRnTG16TWRuYUNSTHhnd2pfZzVnX0lxaC1BY0VyRUpuRUY2LTFaUm1JQ1ltdEotYnZoM3d3Uy1MVHd1aXB1d09jZEVUZkRzWmYxamhiN2dMeWtMa21NOHkxVWVOaFVYSzA?oc=5"
+    "title": "반도체, 코스피 방향성 좌우…\"외국인 수급 韓 증시에 관건\" [2027 증시 전망- 국내]",
+    "source": "한국금융신문",
+    "time": "01-01 06:00",
+    "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE80QjBseGhQV2hGS1JtLWxfVTNVSXlkSkQ5LXk0enpWbGNtRmVBaHdYZnFQY3ZnUFdLT2tFdWw3WmM0Zi1NU3N5dUp2bVhSVXJybWRIQmNBdHIyQzBId2xNNjAwaEU3QU1vRFFFNmtRVzV3NlVHMGJybXFYRXg?oc=5"
    }
   ],
   "코스피 전망": [
    {
-    "title": "코스피 전망 폭 3배 넓힌 증권가…변수는 반도체 호황 지속성",
-    "source": "비즈워치",
-    "time": "12-31 07:00",
-    "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5oVUYwNEdwZU5xT0xqenhELU5DUnNzQUhsWlR2RGJQWjdyR2xabDA4WjZ6U3pXS2VxUU04YV8zbEJ6WWJwQ25VbmlLTG1CRUlKOHFQMnprakgxUkN0ZnBrMWlGYTQ4U3I2cGc?oc=5"
-   },
-   {
-    "title": "[2027 증시 전망] ① 극단으로 갈리는 전망치…\"9천피\" vs \"5천피 밑\"",
+    "title": "[5대 금융회장 전망] ① \"4% 성장, AI 투자에 달렸다…코스피 최고 9,000대\"",
     "source": "연합뉴스",
-    "time": "12-31 07:02",
-    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBfLTBOTzJieUxIS2k4am9yS09FYmp3M0RxY1VfOEEyVTlZUFVLYnh6Rmw0Uks3YnVCRjlyY1Y1YkNNZUs4RDFfSTR1MFY5SGYxMnBMSzJCTGVfZFnSAWBBVV95cUxPWEphdTNnSGhLdEc3RDdoemFDR0dnaTVPblktN3ZIWXdSWDR5VU9ETVZJMXh0Y2pETDFDRms2SlhCRFUxb1hMeVlsYkZZSFZZRVVac1B0VlVCX3BOUFl2X3E?oc=5"
+    "time": "01-01 06:01",
+    "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5JSzFmWWYyVGZtN1hlWlZHWnJuaTFnS2ozcVFPazJFYnlTQWxKWFR5OGtja19xb1BEU3BUVGoyWjRDd2JmU1JDMEV6SHdJMXk3NVBrS3JKeFRucTA?oc=5"
    },
    {
-    "title": "4300∼9000… ‘롤러코스피’ 내년 전망도 극과 극",
-    "source": "동아일보",
-    "time": "12-31 00:30",
-    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1ZbTRvQ3pKTGdta1JscTVQUDZ5Ylp6TWhBei1OS0Zpa25CcHhrSDE4R1lrSEJQRFB4WXRCLWFhd2p0S1BlemVza2hSc05jLW5QVnBqZnpib0pTSEd2N0dMS3ZBV1hBOWd4N0xOb1pfYzJQclBTS2fSAWZBVV95cUxQcjVuVmxaa0M2Vmc4aXliRFAtU21Pc3hDeGxYQ3lkSzJmUUFvaHl3U1FTcHVsbnNCdkdDUERXbllYbnBoWXNRTVRmTDBrbnhIaWhxOVloQWxzdllBbzVKTVNzRGRKLVE?oc=5"
+    "title": "[새해 증시 대전망①] 코스피, 다시 9000피 갈까…NH證 목표치 9200",
+    "source": "뉴시안",
+    "time": "01-01 06:45",
+    "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9jaXJvbm82QVV6NEVablZzNmc4Z3l5c1AwSmExOFBFOVNyaGpkNDNzTk1zam1JTmY2SjlMdHNoNnVuQlZiQ0RYb3NtS1ZocHVRR1FjX1JCWmpnY01ZYVVScm1fRUZIUkxmamJOZA?oc=5"
    },
    {
-    "title": "[2027 증시 전망] ① 9000선이 4700 밑으로…코스피, 내년 어디까지 오를까",
-    "source": "뉴스핌",
-    "time": "12-31 06:00",
-    "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9rellKZExobE9FMi10YzJHdkNCdjE3T3NzWUVNTTliZnAyRW55N0R4bmE1ZGlqSlFaN2xDdEZPVmdsVWJkYVplaEtuTG56TnphQWdTc29JZHJDOE5L?oc=5"
+    "title": "'어게인 9000피'? 코스피 새해 전망 보니… \"반도체 품고 코스닥 보세요\"",
+    "source": "한국일보",
+    "time": "01-01 04:30",
+    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBldkJtbVk0ZnZaTXJmX0ZsMUdtZmlyUW8yc2tEdDdqQll2SVhzS1hKQXZqYlZleUxndjBtYWl3dzlMQzFSVGxxeWxNU0hYWG1McnRFRE1aWG83d01DcE12TlNSYzFfemhPTHdUX3VB0gFzQVVfeXFMUHRaZ1dPby0zM2V4M25zYW9CcXBsUGtXQ1dYN2hYeExQRzdWOFdWZWU2UGRWOTJra2xLeG9FbWdkMERKLWtQUWdCZnh1NU5SbTZ2VGZ5dURlV3ctdkY2NGV3YzVYaWl6YkZnQnVyRWs3UWhsSQ?oc=5"
    },
    {
-    "title": "코스피 전망 헛짚은 증권사, ‘나의 실수’ 반성문 냈다",
-    "source": "채널A",
-    "time": "12-30 10:53",
-    "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE94VVA2a05LdUFPSUVtQkNWMUdwYlVkb2lsQ1hxNk12V0hWY3BPemJ6UGEwcXBDWlJ0ZzRJVUxSRjdmVW9TbFptc01ybFByN09BMGVQb1hEYVFDOGpQbWfSAWNBVV95cUxNWjExdWZ6T0FDenFINjVmUmNVSTAtaEN2dXJ4andwMThkZVhVbWZFa1Q4OVU4bFN0QmF3TFpuTHlSMmN5ZWZpbTZ0QjFYQXE1Mzl6b0FrZDNxVllSdXhyVzVRZkk?oc=5"
+    "title": "“4000까지 밀려” “다시 9000 간다”…새해 코스피 전망 극과 극",
+    "source": "중앙일보",
+    "time": "12-31 14:55",
+    "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9hZVU2WmNfbWRrcndFY3dpMXkyNVpleHdTQUlpV3R6V2ZIcWZxUUlHZUJLMFh6RmRpb0tfeTJFVTRrUjJMQUNnOGtDcjdJaGtYNk5iaGd3?oc=5"
    },
    {
-    "title": "2027년 상반기 코스피 전망 소장님 한 번 맞춰보시죠",
-    "source": "연합인포맥스",
-    "time": "12-30 08:56",
-    "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1wN3Jscmx3VERSVjRBZURWSTlheFpVdXdyU3JpX05pcW1FWjhJODFIVXk3c0dXbktqVHJRcmx6a3QySENyNGhYVjhfOTBxM0phckwyLUY5RDFaTnFZV3BqcG9XNmM3a191UDgxY3JrMmHSAXRBVV95cUxPb1EtWWZucEZqX0ZVOVlNWEkxOHFiSHZSNmQweGdTZzdIR2k1RmtQbXJkS29RRW14cGwxSlpYck1BdEY3SGVPZGVzTW1ROFd1TXlickM4UGszdmhQT1NQWlpQQmxiaHU3X0o2alBpd2lTNUZIcw?oc=5"
+    "title": "[신년특집] 코스피 9300 다시 갈까…2027년 한국 증시를 좌우할 6대 핵심 변수",
+    "source": "데일리25",
+    "time": "01-01 05:07",
+    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9weC1sTC1tUVNDMkNuQW4zNnBhYkZtZ1hZUXdYdFRRd1NlZkZkcUFqbVhMaldibHdMTUQxTkVWQXJQX2M4R284YnE5dkYyS1RUR2EwQ2pfS3VaUjNfelNNSFdpV1ktcTQyLVBxRTVB?oc=5"
+   },
+   {
+    "title": "2027년 코스피 전망 4300~9000…AI 이익·금리가 가른다",
+    "source": "경북매일",
+    "time": "12-31 07:39",
+    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBJcXRfdTBGdnhySFdUNXM2MU9KOFRVQWRMVUVZNV9qOXl0Vk54S1Q2QzExMG9jcmxqSmtGV2tuQklDakV2MFNudXJYSUJxekRXbTdtTDBtWk9qdw?oc=5"
    }
   ]
  },
@@ -2387,16 +2387,16 @@
    "name": "엔켐",
    "sym": "348370.KQ",
    "theme": "이차전지",
-   "기준일": "2026-12-29",
+   "기준일": "2026-12-30",
    "종가": 6710,
    "고점대비1년": -93.0,
    "고점대비60일": -72.4,
-   "수익률20일": -33.3,
-   "RSI14": 0,
+   "수익률20일": -36.6,
+   "RSI14": 100,
    "바닥권": true,
    "추격주의": false,
    "골든크로스3_5": false,
-   "RSI반등": false,
+   "RSI반등": true,
    "몸통5일선돌파": false,
    "정배열5_20_60": false,
    "위200일선": false,
@@ -2406,7 +2406,7 @@
    "고점대비10_20": false,
    "고점대비20초과": true,
    "거래정지의심": "2026-12-09",
-   "충족신호": "",
+   "충족신호": "RSI반등",
    "경고": "거래정지 의심/종가 20일선 아래",
    "요약": "거래정지 의심 (마지막 거래 2026-12-09), 공시 확인 필요",
    "거래없음": "2026-12-09",
@@ -2415,14 +2415,14 @@
     "3": 6710.0,
     "5": 6710.0,
     "10": 6710.0,
-    "20": 7413.0,
-    "60": 13565.5,
-    "200": 26015.85
+    "20": 7219.5,
+    "60": 13300.666666666666,
+    "200": 25746.4
    },
    "수익": {
-    "21": -33.3,
-    "63": -66.9,
-    "125": -78.1
+    "21": -36.6,
+    "63": -67.3,
+    "125": -75.6
    }
   },
   {
@@ -2851,9 +2851,9 @@
   "기준일": "2026-12-30",
   "코스피": 5177.8,
   "코스피고점대비60일": -25.4,
-  "아래": 24,
-  "전체": 60,
-  "비율": 40.0,
+  "아래": 25,
+  "전체": 61,
+  "비율": 41.0,
   "지수해당": true,
   "비율해당": false,
   "공포": false,
@@ -3072,9 +3072,9 @@
     "기준일": "2026-12-30",
     "코스피": 5177.8,
     "코스피고점대비60일": -25.4,
-    "아래": 24,
-    "전체": 60,
-    "비율": 40.0,
+    "아래": 25,
+    "전체": 61,
+    "비율": 41.0,
     "지수해당": true,
     "비율해당": false,
     "공포": false
@@ -3103,6 +3103,7 @@
    "240810.KQ",
    "099440.KQ",
    "005290.KQ",
+   "348370.KQ",
    "007810.KS",
    "083450.KQ"
   ],
@@ -3119,9 +3120,7 @@
    "352820.KS",
    "003670.KS"
   ],
-  "빠짐": [
-   "348370.KQ"
-  ]
+  "빠짐": []
  },
  "compare": {
   "기준일": "2026-12-30",
@@ -3132,12 +3131,12 @@
     "지수": {
      "^KS11": -2.0,
      "^KQ11": 6.5,
-     "^GSPC": -0.1,
-     "^IXIC": 0.5
+     "^GSPC": -1.0,
+     "^IXIC": -0.3
     },
     "원화": {
-     "^GSPC": 0.5,
-     "^IXIC": 1.2
+     "^GSPC": -0.5,
+     "^IXIC": 0.2
     },
     "관심": {
      "중앙값": 1.5,
@@ -3151,12 +3150,12 @@
     "지수": {
      "^KS11": -24.3,
      "^KQ11": -9.0,
-     "^GSPC": -3.4,
-     "^IXIC": -7.2
+     "^GSPC": -4.2,
+     "^IXIC": -7.9
     },
     "원화": {
-     "^GSPC": -4.7,
-     "^IXIC": -8.4
+     "^GSPC": -5.6,
+     "^IXIC": -9.3
     },
     "관심": {
      "중앙값": -21.5,
@@ -3170,12 +3169,12 @@
     "지수": {
      "^KS11": -38.9,
      "^KQ11": -15.0,
-     "^GSPC": -1.4,
-     "^IXIC": -4.9
+     "^GSPC": -2.2,
+     "^IXIC": -5.7
     },
     "원화": {
-     "^GSPC": -14.8,
-     "^IXIC": -17.8
+     "^GSPC": -15.6,
+     "^IXIC": -18.6
     },
     "관심": {
      "중앙값": -25.9,
@@ -3189,12 +3188,12 @@
     "지수": {
      "^KS11": 22.9,
      "^KQ11": -15.8,
-     "^GSPC": 7.2,
-     "^IXIC": 6.5
+     "^GSPC": 6.3,
+     "^IXIC": 5.6
     },
     "원화": {
-     "^GSPC": -0.5,
-     "^IXIC": -1.1
+     "^GSPC": -1.4,
+     "^IXIC": -2.1
     },
     "관심": {
      "중앙값": 10.1,
@@ -3208,17 +3207,12 @@
     "지수": {
      "^KS11": 115.8,
      "^KQ11": 14.9,
-     "^GSPC": 25.2,
-     "^IXIC": 28.0
+     "^GSPC": 24.1,
+     "^IXIC": 26.9
     },
     "원화": {
-     "^GSPC": 13.2,
-     "^IXIC": 15.7
-    },
-    "관심": {
-     "중앙값": 92.1,
-     "이긴수": 26,
-     "전체": 60
+     "^GSPC": 12.1,
+     "^IXIC": 14.6
     }
    },
    {
@@ -3227,12 +3221,12 @@
     "지수": {
      "^KS11": 73.9,
      "^KQ11": -24.6,
-     "^GSPC": 54.7,
-     "^IXIC": 58.4
+     "^GSPC": 53.4,
+     "^IXIC": 57.1
     },
     "원화": {
-     "^GSPC": 74.1,
-     "^IXIC": 78.3
+     "^GSPC": 72.5,
+     "^IXIC": 76.6
     }
    },
    {
@@ -3241,12 +3235,12 @@
     "지수": {
      "^KS11": 155.5,
      "^KQ11": 23.4,
-     "^GSPC": 230.2,
-     "^IXIC": 363.2
+     "^GSPC": 227.5,
+     "^IXIC": 359.4
     },
     "원화": {
-     "^GSPC": 264.9,
-     "^IXIC": 411.9
+     "^GSPC": 261.5,
+     "^IXIC": 407.1
     }
    },
    {
@@ -3255,12 +3249,12 @@
     "지수": {
      "^KS11": 261.0,
      "^KQ11": 28.5,
-     "^GSPC": 421.3,
-     "^IXIC": 932.4
+     "^GSPC": 416.9,
+     "^IXIC": 923.9
     },
     "원화": {
-     "^GSPC": 657.2,
-     "^IXIC": 1399.8
+     "^GSPC": 650.1,
+     "^IXIC": 1385.7
     }
    }
   ],
