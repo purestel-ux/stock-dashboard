@@ -1,22 +1,22 @@
 {
  "slot": "evening",
  "title": "20:00 저녁 요약",
- "updated": "2026-12-31 20:00",
+ "updated": "2027-01-01 20:01",
  "groups": {
   "미국 선물": [
    {
     "name": "S&P 선물",
     "sym": "ES=F",
-    "price": 7367.25,
-    "chg": -0.32807955083541396,
-    "time": "12-31 19:04"
+    "price": 7306.0,
+    "chg": -1.1567340864506503,
+    "time": "01-01 06:59"
    },
    {
     "name": "나스닥 선물",
     "sym": "NQ=F",
-    "price": 27741.0,
-    "chg": -0.2812800488870115,
-    "time": "12-31 19:04"
+    "price": 27471.0,
+    "chg": -1.2518310162926705,
+    "time": "01-01 06:59"
    }
   ],
   "국내 증시": [
@@ -39,115 +39,115 @@
    {
     "name": "원/달러",
     "sym": "KRW=X",
-    "price": 1329.93,
-    "chg": -0.04660093986476044,
-    "time": "12-31 20:00"
+    "price": 1326.8,
+    "chg": -0.510642948565454,
+    "time": "01-01 19:30"
    },
    {
     "name": "미국 10년물",
     "sym": "^TNX",
-    "price": 5.056,
-    "chg": -0.1579804402607965,
-    "time": "12-31 04:59"
+    "price": 5.2,
+    "chg": 2.8480965323584906,
+    "time": "01-01 04:59"
    },
    {
     "name": "WTI",
     "sym": "CL=F",
-    "price": 80.55,
-    "chg": 5.487165212359146,
-    "time": "12-31 19:04"
+    "price": 80.64,
+    "chg": 5.605027966786347,
+    "time": "01-01 06:59"
    },
    {
     "name": "금",
     "sym": "GC=F",
-    "price": 3574.9,
-    "chg": 1.1687769187900932,
-    "time": "12-31 19:04"
+    "price": 3588.9,
+    "chg": 1.5649734213112998,
+    "time": "01-01 06:59"
    },
    {
     "name": "비트코인",
     "sym": "BTC-USD",
-    "price": 50788.25,
-    "chg": 1.70219755979657,
-    "time": "12-31 20:00"
+    "price": 49553.33,
+    "chg": 0.4666010281675348,
+    "time": "01-01 20:01"
    }
   ]
  },
  "news": {
   "증시 일정": [
    {
-    "title": "[속보] 국내 증시, 오늘(31일) 연말 휴장... 새해 첫 거래는 1월 4일",
-    "source": "금강일보",
-    "time": "12-31 19:46",
-    "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBzS0dDTHAtWTk0bHAyN0h5YS1UMDFla0pCaWxQanFueTFwaGlHRnoxclRybzNkX0RPdGtNdXAwZG85VkM3NkRvQkNjQ280MmRtSDNUUFdkV2hndUxPbWZpMjk1b0l6Z25r?oc=5"
-   },
-   {
-    "title": "[1231주요일정] 한은·예보 등 6개 기관 노조, 지방 이전 반대 공동집회 개최",
-    "source": "인포스탁데일리",
-    "time": "12-31 06:00",
-    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1pdTBzN1VTSUVvb0dIbzQ5Q0xiNVpBUng0Y2pfQmVBYTF1WHA1a1pYbEZRdy1SeWowLVNzc2JOT0xETkFqNThRU0dXNlFlVFBqV3pIVW5qVVhlX3pmUDlWRnREQWxFZk50b2hRTWtGZi1OYmY2WXc?oc=5"
-   },
-   {
-    "title": "[오늘 증시 전망] '5,177 폐장' 연말 휴장일…매파적 FOMC 의사록·오늘 12월 CPI가 새해 첫 장 가른다",
-    "source": "톱뉴스",
-    "time": "12-31 07:51",
-    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1XYldwSTdNOGMzYVd4RWFlckhYSkNKUkJTdHFubFNLWVFDckUzOUt4MEJ4M0FvV2pOUmtIcldZeU1IZXlKOTMyZ0FWdTFPT0hNbVpXbm95UGZvNU1vZXRkUFp0YUdVTkl4NTdoUmRYcw?oc=5"
-   },
-   {
-    "title": "내년 1월 국내 증시 의무보유등록 2억 7,692만 주 해제",
-    "source": "데일리바이트",
-    "time": "12-31 09:48",
-    "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNY1pFUmU2UlEtUnJRTHFNcHc5VTVjclpIUHg0bVRHTEJLa1Z4Ql9UWDR2REtvUnlFNk1kbUplOHdrTXFpR2YtTEVjQzVLcmdkX1IzOV9NMUR1bWJaRW92S1NqRDVveDY5QkRvRTRmZWNjMWRjUEhJbXpaS2FoS1d2UEM0bWdhMWttSTJHOGJwWnBVbjlPRkZKWA?oc=5"
-   },
-   {
     "title": "[한국증시] 12월 31일 국내 주식 휴장일…2027년 첫 개장일 및 거래 시간은?",
     "source": "CBC뉴스",
-    "time": "12-31 07:55",
+    "time": "01-01 18:44",
     "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9maGFsS3F0U01PWlJWMDhSVl83WTNDbk1ENUt1RlNTaUtWZ0VPVTFMaTB0aFBtODl0Wmprb29sOUVBZU1HQUxLcW9DNkRtSTgyeTNyRlhELU9YTldMNVVpVmRaNUtwZ0lh?oc=5"
    },
    {
-    "title": "알테오젠, 연말 19만1,200원…합병신주 상장 일정에 시선",
-    "source": "잡포스트",
-    "time": "12-31 14:27",
-    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5jb0xUNUd3bGJ0OGFQZnJiLTlZVWFUNjVZVDZRWXFPN2diYUxYWGJRTTRrMV9wTEdPMHRYSlU2M2dXNnFNRnM3ZDlHdkxQR1BrS09jRkhNS2Z2dVo0ZVZ1MWZtNm5SdWF2eC1BZTRB0gFyQVVfeXFMUE02Q2paU2l3Y1BvbEtmSWtUTzBLOEduQXVXRlN6bUt5U0xPRmNZVGZUZ2x5YjJfOTZtOWJEOWd4RVd4S0RRYnpCcTJOSklRVXN6UkRjNnVFMWE2ZWcwVGREQ1V1UldPTGlnREUtOUd4Vm5n?oc=5"
+    "title": "한미 증시 함께 쉬는 날, 올해는 1월 1일 단 하루",
+    "source": "시사저널e",
+    "time": "01-01 06:10",
+    "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFBrQTFmY2RUTWVWN2FRYmtfQ29VcUJUN3VKTm95c3ptRW05SHBraUIzUElZSWVVM1kxemRBYUJqOF9ncTd5RW5seC1UamkwNWJId0p2SGF6WGtRUDZOLUJEVXJidUxlY3hQa3poX2U1cVJ6d9IBdkFVX3lxTFA3RE9USlIxV2wxeXVxZUNpVFdjZXVPVjkzSi1kRm1lN21XM3FtRURoY1k2NkpwQzRVSko0REZ2cUVLRVg4dzRvQjJ0YU9wc2xQa3lZeXBIaHQ3Q2ZYVHFJdEpiRGVyWEZEY0E2VGM3U0RyQUYtRlE?oc=5"
+   },
+   {
+    "title": "[0101주요일정] 한국거래소, 상장폐지 기준 완화 시행 등",
+    "source": "인포스탁데일리",
+    "time": "01-01 06:00",
+    "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE0tWjhhT2NCa2hPSEM4NTBoZUw4WDAwY2hCcW5jaEllR1BNVUYyX0ttai1EeWh5dzVvVXhKVl9wSHFBX1dha3h3UjJnc1NuRkRvNlBRY0ppckt0X1o4X3ozZmlET0x0ZlczcjdqcHNpenJIeUM3LUE?oc=5"
+   },
+   {
+    "title": "2027년 1월 1일 신정 주식시장 휴장, 개장일 언제?",
+    "source": "국제뉴스",
+    "time": "01-01 08:13",
+    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBSQ0xoM1BUaW9fMjdBLU1uQUdxRXZKZkQzcUNiZEFINUtEN0ZBV1ZnMXVJTW0tNUNUQlRPMGZDVnp2LVlST1lnWVhjSnFwS2h2WXlpRndad1V2VVJqRk8xWm82N0RGSUp1UXBEdEFn?oc=5"
+   },
+   {
+    "title": "[차호중의 재테크 칼럼] 배당주 투자 시 체크포인트",
+    "source": "국제신문",
+    "time": "01-01 18:50",
+    "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOS1I2RGxHRzBiUG9aQ1A1WThqNzRkS2M3TjlrR1BuYUpaNkE1YkZSVWtieEUtNVlHc0g4MmVOVEpXREQ4NDRvTThDMXpnT2JqV1MtdUZBRnlsNUxlRVJkbnlBb213N2EwWFBpZFkyZThMNzM1UXotbS1ncThCZ2FNZEtqZHJVYlk0YkFoV21R?oc=5"
+   },
+   {
+    "title": "두나무 합병 무산에 '불똥' … 미래에셋, 8000억 묶일 판",
+    "source": "매일경제",
+    "time": "01-01 17:10",
+    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFA1ZFNqbXVMNTljOU9RZ2VkbVRRRkIzemEtVWJQMzU5T01rNlJob3Fzd1gyYy1sOHpGcmZCUDdxTXpzOXhXWUNZRXQ4b3p3M3J0UlE?oc=5"
    }
   ],
   "반도체 전망": [
    {
-    "title": "코스피 9000 시대의 명암…신영증권, AI·반도체 전망 실패 돌아본 '반성문' 공개",
-    "source": "폴리뉴스 Polinews",
-    "time": "12-31 14:17",
-    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1vcmhSOHE5bXJyTjVoVEJ3LVBaYzlwWGtySVZMSUoxRVJoU3NwMG1hLXFjRFFmSk5XaDRaZUxST2NPQXRSVXpsQUpMNHBaZGprbV92OHc1MjVnbGFicktsRnpuSHNhSjhuMVpKWXZB?oc=5"
+    "title": "[2027 반도체 전망] HBM에 쏠린 생산능력…AI칩 확산에 D램도 귀해진다",
+    "source": "더트래커",
+    "time": "01-01 10:37",
+    "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5Hb1ctM1RSOXpiaU5rZFFuQ0Q1N2dYT1F4Nl9OVGw3N1NFMWJ2eTllOURSMGdLSDdmSHZaRE5xNVRKZlByYXZ0Tk5meWxZUDI0NU10YkNBOVc?oc=5"
    },
    {
-    "title": "“믿을 건 역시 반도체?”…투자자 75% ‘코스피 강세’ 전망",
-    "source": "매일경제",
-    "time": "12-31 16:19",
-    "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1Rd0hZZDBuZlZFWURvVjNoUHJGQjhlUDlYQTBEMXBYZ1NvNFoxa2lFajNScE5lTmMxMTVOU2hzcmo1c3NFMDFPMVVYUjV3c21nLUs4cw?oc=5"
+    "title": "반도체 힘입어 수출 '역대 최대'…세계 4위 전망",
+    "source": "연합뉴스 한민족센터",
+    "time": "01-01 19:44",
+    "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1lQmoxVklPR3A4YzdhaVZxeU9QblJvUHFRNkhpM1hBaEQ0dkdXejZrQ0ZPbXFSRTFBajc1eVdHTkwyYU9lTldScFdxTm5WNVhVdklWYl9kQ0tRZ1RMUDBvY3BUYmZUUnlQTWpsdTNGWlJrbURp?oc=5"
    },
    {
-    "title": "용인산 HBM 10월 수출 전망…'반도체 수도' 도약",
-    "source": "한국경제",
-    "time": "12-31 14:10",
-    "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9hVE8wVVVDdTBTand3NERKU2VrelFvQVhkTFhGLV9lTmdBR25qcGdPRnIzV0pEUWxHNnd5YnBNS21jejJUYnZWa2ZuVzBQOVdXNlcxOV9idWNBUQ?oc=5"
+    "title": "반도체가 이끈 수출 1조 달러‥세계 4위 전망",
+    "source": "MBC 뉴스",
+    "time": "01-01 13:17",
+    "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBFU29RT3k0RzNDemRsLW9zSkVwY2IyY3MxZHhRSVppaHI5cFhhRk9lWXJnTjN2c0N6QXBoSFFIbXNBWGVvZ0YxUDdHSnk5TlVfS1J6NHRhdkt5TVNJZTczVUE5emNkQnEwRV9FY0NRdXN4SUczd2hPclZ30gF6QVVfeXFMUDBuekxtMzNFeGpIQ01yZ1NJcHlhajJ1XzBESHBMUzVWT3FibHNGdDY4UWo2ck5EbGptZmRNb1U3dXRIdVFzTk9KNEl0bnFnQ1JkcnFibS1VVm5TdVZxZnhxRWx6Nlgxb2RLeklrT0tTYW1wVExyUEFMaWc?oc=5"
    },
    {
-    "title": "[2027 증시 대전망③] 삼성전자·SK하이닉스 중국 공장 장비 반입 허가 오늘 만료…美 반도체 규제 새해 변수",
-    "source": "데일리25",
-    "time": "12-31 16:30",
-    "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE03RnliLS11U0ZUdFV5U1V2Wm5lMDB0NVNjODIybGFMV280YmNvTjRyeEFIRG5qZmxBSEdaUDNPMDJ1dVJnNkQtdDYtMUlmcm5vak50SVpiMGpOcXZ2U1pWd1FiRFhZcWN3RHRUWC1R?oc=5"
+    "title": "작년 수출 사상 첫 1조달러 넘어 '세계 4위' 전망…반도체가 수출지도 바꿨다",
+    "source": "전자신문",
+    "time": "01-01 11:14",
+    "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5ELVNiOGZ5eGtsSmVyT1JGTHFra3NYMldXdGFoNGRVRGt4TmE4cjZEdTJiTktLc3RMLVVqZHE4X3o2WEFoNHVrbDZBTFR1QQ?oc=5"
    },
    {
-    "title": "투자자 60% \"내년 증시 주도주는 반도체\"…75% 코스피 강세 전망",
-    "source": "뉴스핌",
-    "time": "12-31 08:49",
-    "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1nY2FlX2hRTGJYM1ZfbTcyendJRkFudW1Qdkw2V0h5bk5uZjhILUVxSndUaGpOUHRQUUF6dFBPbmhGWGdxem5iVmNocV9HbFNRQVdzYnBjVWtJUHlr?oc=5"
+    "title": "반도체 호황에 올해 3.5% 성장 전망…전통 주력산업과 격차 커진다",
+    "source": "디지털데일리",
+    "time": "01-01 10:50",
+    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBuem8wSFJkNzJKUkUwYmdXWUtjbjZETUxyMGJ6UXN1RmxzYTIzTy1qTHFJeTZld2MtbURBUzlKMEFYbVZqUkpGSF82eTIxXy1RTUtHRldtSUQ1Z3JNYlNjcHRwUlo?oc=5"
    },
    {
-    "title": "코스피 전망 폭 3배 넓힌 증권가…변수는 반도체 호황 지속성",
-    "source": "비즈워치",
-    "time": "12-31 07:00",
-    "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5oVUYwNEdwZU5xT0xqenhELU5DUnNzQUhsWlR2RGJQWjdyR2xabDA4WjZ6U3pXS2VxUU04YV8zbEJ6WWJwQ25VbmlLTG1CRUlKOHFQMnprakgxUkN0ZnBrMWlGYTQ4U3I2cGc?oc=5"
+    "title": "주식시장 다시 뛸까…반도체 벌고 주주환원 끌고 [2027 전망]",
+    "source": "시사오늘",
+    "time": "01-01 09:00",
+    "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBrU0lBQzJXMGFHYVMxblVUc0ViVzExWmxiR3dsRW5QV3h2TWdNa2Y5cUYwOVhUZjBoNlJybUdTb3VkUzJtM3ZYaFdSOVFkVUtuSUpkTWFYRnQwQ0VfdWFfR0swVXkyS0hEN19n?oc=5"
    }
   ]
  },
